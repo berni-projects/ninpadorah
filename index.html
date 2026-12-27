@@ -1,0 +1,438 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>NINPHADORAH — Un viaje entre mundos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@400;500;600;700&family=Righteous&family=Josefin+Sans:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#03050c; --ink:#dff3ff; --dim:#7f9bb8; --cy:#5ae0ff; --cy2:#2b8fff; --or:#ffb25a; --pk:#ff5ad2; --ok:#6affb0; --bad:#ff5a6a;
+  --panel:rgba(6,14,26,.78); --line:rgba(90,224,255,.35);
+  --f1:'Orbitron','Segoe UI',system-ui,sans-serif; --f2:'Rajdhani','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--f2);font-size:17px}
+#game,#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+button{font-family:var(--f1);cursor:pointer}
+input,textarea{-webkit-user-select:text;user-select:text;font-family:var(--f2)}
+
+/* ---------- TÍTULO ---------- */
+#title{position:fixed;inset:0;z-index:50;overflow:hidden;background:#02030a}
+#titleCanvas{position:absolute;inset:0;width:100%;height:100%}
+#titleUI{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 4vw}
+#logoSmall{font-family:var(--f1);letter-spacing:.9em;font-size:clamp(10px,1.1vw,15px);color:var(--cy);opacity:.85;margin-bottom:2.2vh;text-indent:.9em;text-shadow:0 0 18px var(--cy)}
+#logo{font-family:var(--f1);font-weight:800;font-size:clamp(46px,10.8vw,170px);letter-spacing:.06em;line-height:1;text-indent:.06em;
+  background:linear-gradient(180deg,#ffffff 0%,#bfeaff 35%,#6aa8ff 62%,#c46aff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(90,200,255,.55)) drop-shadow(0 0 80px rgba(160,90,255,.45));animation:logoPulse 6s ease-in-out infinite}
+
+@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 22px rgba(90,200,255,.5)) drop-shadow(0 0 70px rgba(160,90,255,.4))}50%{filter:drop-shadow(0 0 34px rgba(120,230,255,.8)) drop-shadow(0 0 110px rgba(200,100,255,.6))}}
+@keyframes letterFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-.04em)}}
+#tag{font-family:var(--f2);font-weight:500;letter-spacing:.42em;font-size:clamp(12px,1.5vw,22px);color:#cfe6ff;margin-top:2.4vh;text-indent:.42em;text-shadow:0 0 14px rgba(120,190,255,.6)}
+#menu{margin-top:7vh;display:flex;flex-direction:column;gap:14px;pointer-events:auto;align-items:center}
+.btn{position:relative;min-width:min(76vw,340px);padding:14px 30px;font-size:15px;font-weight:600;letter-spacing:.32em;text-indent:.32em;color:var(--ink);background:linear-gradient(90deg,rgba(14,40,70,.0),rgba(30,90,150,.35),rgba(14,40,70,.0));border:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);transition:all .25s;text-transform:uppercase}
+.btn:hover{color:#fff;letter-spacing:.4em;text-indent:.4em;background:linear-gradient(90deg,rgba(20,60,110,.0),rgba(60,150,255,.55),rgba(20,60,110,.0));box-shadow:0 0 30px rgba(90,200,255,.35)}
+.btn.small{min-width:0;padding:9px 20px;font-size:12px;letter-spacing:.2em;text-indent:.2em}
+.btn.warn{color:var(--or)}
+#titleFoot{position:absolute;bottom:2.4vh;width:100%;text-align:center;font-size:13px;letter-spacing:.3em;color:var(--dim);pointer-events:none}
+#bootbar{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);width:min(60vw,420px);height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+#bootbar div{height:100%;width:0%;background:linear-gradient(90deg,var(--cy),var(--pk));box-shadow:0 0 14px var(--cy);transition:width .2s}
+#bootmsg{position:absolute;left:0;right:0;bottom:5.5vh;text-align:center;font-size:13px;letter-spacing:.3em;color:var(--dim)}
+
+/* ---------- PANELES COMUNES ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 0 40px rgba(0,0,0,.6),inset 0 0 30px rgba(60,160,255,.06);border-radius:4px}
+.overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(2,4,10,.55)}
+h2{font-family:var(--f1);font-weight:600;font-size:15px;letter-spacing:.35em;color:var(--cy);margin-bottom:14px;text-transform:uppercase}
+.kbd{display:inline-block;min-width:26px;padding:1px 7px;margin:0 2px;text-align:center;font-family:var(--f1);font-size:12px;font-weight:600;color:#06121f;background:linear-gradient(#e8f6ff,#9ad0ff);border-radius:4px;box-shadow:0 2px 0 #3a6a9a,0 0 10px rgba(120,200,255,.35)}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none}
+#crosshair{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 6px rgba(150,230,255,.9)}
+#crosshair.gun{width:26px;height:26px;margin:-13px;background:none;border:1.5px solid rgba(255,255,255,.7);box-shadow:0 0 8px rgba(120,220,255,.7)}
+#crosshair.gun::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff}
+#crosshair.ads{width:10px;height:10px;margin:-5px;border-color:rgba(255,80,80,.9)}
+#hint{position:absolute;left:50%;top:60%;transform:translateX(-50%);padding:8px 18px;font-size:19px;font-weight:600;letter-spacing:.06em;background:rgba(5,14,28,.7);border:1px solid var(--line);border-radius:3px;white-space:nowrap}
+#talkhint{position:absolute;left:50%;top:66%;transform:translateX(-50%);padding:6px 16px;font-size:17px;letter-spacing:.05em;background:rgba(40,16,50,.65);border:1px solid rgba(255,120,220,.4);border-radius:3px;color:#ffd6f5;white-space:nowrap}
+#toasts{position:absolute;left:50%;top:13%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;width:min(80vw,760px)}
+.toast{padding:10px 22px;font-size:19px;text-align:center;font-weight:500;background:linear-gradient(90deg,transparent,rgba(8,20,38,.86) 12%,rgba(8,20,38,.86) 88%,transparent);border-top:1px solid var(--line);border-bottom:1px solid var(--line);animation:toastIn .35s ease-out;text-shadow:0 0 10px rgba(0,0,0,.8)}
+.toast.out{opacity:0;transition:opacity .6s}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+#botbubble{position:absolute;left:3vw;bottom:15vh;max-width:min(430px,70vw);padding:12px 18px 12px 62px;border:1px solid rgba(255,160,70,.5);background:rgba(28,16,6,.78);border-radius:4px;font-size:18px;line-height:1.35;color:#ffe9cf;animation:toastIn .3s ease-out}
+#botbubble::before{content:'R0';position:absolute;left:12px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#7af0ff 0 22%,#0a2a3a 24%);border:2px solid #ffb25a;font:700 11px var(--f1);color:#7af0ff;display:flex;align-items:center;justify-content:center;text-indent:-2px;text-shadow:0 0 6px #7af0ff}
+#botbubble b{display:block;font-family:var(--f1);font-size:10px;letter-spacing:.3em;color:var(--or);margin-bottom:3px}
+#topinfo{position:absolute;left:0;right:0;top:14px;text-align:center;font-family:var(--f1);font-size:12px;letter-spacing:.3em;color:rgba(200,230,255,.85);text-shadow:0 0 8px #000}
+#topinfo b{display:block;font-size:20px;letter-spacing:.38em;color:#fff;font-weight:600}
+#topinfo small{display:block;margin-top:4px;color:var(--dim);letter-spacing:.2em;font-family:var(--f2);font-size:14px}
+#vitals{position:absolute;left:22px;bottom:22px;width:260px}
+.bar{height:6px;background:rgba(255,255,255,.1);margin-top:6px;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3affb0,#9aff5a)}
+.bar.heat i{background:linear-gradient(90deg,#5ae0ff,#ffb25a,#ff4a4a)}
+.vl{font-family:var(--f1);font-size:10px;letter-spacing:.3em;color:var(--dim)}
+#flightHud{position:absolute;right:26px;bottom:24px;text-align:right;font-family:var(--f1);font-size:12px;letter-spacing:.2em;line-height:1.9;color:#bfe8ff;text-shadow:0 0 8px #000}
+#flightHud b{font-size:26px;font-weight:600;color:#fff;letter-spacing:.1em}
+#flightHud .warnL{color:var(--bad);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+#keys{position:absolute;right:20px;top:16px;text-align:right;font-size:14px;color:var(--dim);line-height:1.7;text-shadow:0 0 6px #000}
+#markers{position:absolute;inset:0;overflow:hidden}
+.marker{position:absolute;transform:translate(-50%,-50%);font-family:var(--f1);font-size:11px;letter-spacing:.2em;color:#cfeaff;text-align:center;text-shadow:0 0 6px #000;white-space:nowrap}
+.marker::before{content:'';display:block;width:16px;height:16px;margin:0 auto 4px;border:1.5px solid rgba(120,220,255,.8);border-radius:50%;box-shadow:0 0 10px rgba(80,200,255,.6)}
+.marker small{display:block;font-family:var(--f2);font-size:13px;color:#8fb0cc;letter-spacing:.1em}
+#helmet{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(10,20,30,.55) 78%,rgba(2,6,12,.92) 100%);box-shadow:inset 0 0 120px rgba(90,200,255,.12)}
+#helmet::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(160,220,255,.07) 46%,transparent 52%),radial-gradient(circle at 18% 22%,rgba(255,255,255,.08),transparent 8%)}
+#damage{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,0,0,.55));opacity:0;transition:opacity .25s}
+#subtitle{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);max-width:min(80vw,760px);text-align:center;font-size:20px;text-shadow:0 0 8px #000,0 0 3px #000}
+
+/* ---------- PROMPT DE PLANETA (pantalla de la nave) ---------- */
+#prompt{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#promptBox{width:min(620px,88vw);padding:26px 34px 24px;text-align:center;border:1px solid rgba(90,224,255,.7);background:linear-gradient(180deg,rgba(4,22,36,.92),rgba(3,12,24,.92));box-shadow:0 0 60px rgba(60,180,255,.35),inset 0 0 40px rgba(60,180,255,.12);position:relative;overflow:hidden;pointer-events:auto}
+#promptBox::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);pointer-events:none}
+#promptBox small{font-family:var(--f1);letter-spacing:.4em;font-size:11px;color:var(--cy)}
+#promptBox h3{font-family:var(--f1);font-weight:600;font-size:clamp(20px,3vw,30px);letter-spacing:.14em;margin:12px 0 4px;color:#fff;text-shadow:0 0 16px rgba(120,220,255,.7)}
+#promptBox p{color:#9fc4e0;font-size:16px;margin-bottom:18px}
+#promptBox .row{display:flex;gap:16px;justify-content:center}
+#promptBox .row button{pointer-events:auto}
+
+/* ---------- DIÁLOGO ---------- */
+#dialog{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);width:min(900px,94vw);z-index:35;padding:18px 22px 16px}
+#dName{font-family:var(--f1);font-size:14px;letter-spacing:.3em;color:var(--pk);margin-bottom:2px}
+#dName span{font-family:var(--f2);color:var(--dim);letter-spacing:.1em;font-size:15px;margin-left:12px}
+#dText{min-height:62px;font-size:21px;line-height:1.4;color:#f2f8ff;margin:8px 0 12px;-webkit-user-select:text;user-select:text}
+#dChips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{padding:5px 12px;border:1px solid var(--line);background:rgba(20,50,90,.5);font-size:15px;color:#cfe8ff;border-radius:14px;cursor:pointer;transition:.2s;font-family:var(--f2)}
+.chip:hover{background:rgba(60,140,255,.5);color:#fff}
+.chip.act{border-color:rgba(255,190,90,.7);background:rgba(90,55,15,.55);color:#ffe2b0}
+.chip.act:hover{background:rgba(200,120,30,.6);color:#fff}
+#court{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);width:min(900px,92vw);z-index:34;padding:18px 26px 14px;background:linear-gradient(180deg,rgba(20,14,34,.92),rgba(8,6,16,.95));border:1px solid rgba(240,200,110,.7);box-shadow:0 0 40px rgba(240,200,110,.25),inset 0 0 30px rgba(120,80,200,.12);pointer-events:auto}
+#court::before{content:'';position:absolute;left:10px;top:-1px;right:10px;height:2px;background:linear-gradient(90deg,transparent,#f0d078,transparent)}
+#courtWho{font-family:var(--f1);font-size:13px;letter-spacing:.32em;margin-bottom:8px;text-shadow:0 0 12px currentColor}
+#courtText{font-size:21px;line-height:1.45;color:#f2ecff;min-height:62px}
+#courtHint{margin-top:8px;font-family:var(--f1);font-size:10px;letter-spacing:.3em;color:rgba(240,200,110,.65);text-align:right}
+#courtVote{margin-top:6px;font-family:var(--f1);font-size:15px;letter-spacing:.2em;text-align:center}
+#courtChoices{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.cch{font-family:var(--f2);font-size:18px;text-align:left;padding:9px 14px;border:1px solid rgba(240,200,110,.5);background:rgba(60,40,90,.55);color:#f6efff;cursor:pointer;transition:.15s}
+.cch:hover{background:rgba(200,150,50,.45);color:#fff}
+#wanted{position:absolute;left:26px;top:70px;padding:7px 14px;font-family:var(--f1);font-size:12px;letter-spacing:.28em;color:#ffd0c0;background:rgba(60,8,8,.6);border:1px solid rgba(255,90,70,.6);box-shadow:0 0 18px rgba(255,60,40,.3);text-shadow:0 0 8px #000}
+#wanted b{color:#ff5a46;letter-spacing:.12em;font-size:15px}
+/* la información en pantalla es parte del casco: sin el traje puesto no se ve */
+#hud.nosuit #markers,#hud.nosuit #topinfo,#hud.nosuit #vitals,#hud.nosuit #wanted,#hud.nosuit #subtitle,#hud.nosuit #botbubble,#hud.nosuit #keys{display:none!important}
+#hud:not(.nosuit) #topinfo,#hud:not(.nosuit) #vitals{animation:visorOn .7s ease-out}
+@keyframes visorOn{0%{opacity:0;filter:brightness(3)}40%{opacity:.7}55%{opacity:.2}100%{opacity:1}}
+#picker{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:84vh;overflow:auto;z-index:36;padding:18px 20px 14px}
+#picker h3{font-family:var(--f1);font-size:14px;letter-spacing:.3em;color:var(--pk);margin:0 0 4px;font-weight:400}
+#picker h3 span{float:right;font-family:var(--f2);letter-spacing:.1em;color:var(--dim);font-size:15px}
+.pRow{display:flex;align-items:center;gap:12px;padding:8px 10px;margin:4px 0;border:1px solid var(--line);background:rgba(20,50,90,.4);border-radius:4px;cursor:pointer;transition:.15s}
+.pRow:hover{background:rgba(60,140,255,.45)}
+.pRow.pAll{border-style:dashed}
+.pKey{font-family:var(--f1);font-size:13px;color:var(--cy);width:20px;text-align:center}
+.pIc{font-size:20px;width:26px;text-align:center}
+.pNm{flex:1;font-size:19px;color:#f2f8ff}
+.pNm small{display:block;font-size:14px;color:var(--dim);margin-top:1px}
+.pDist{font-size:14px;color:var(--dim)}
+.pHint{font-size:13px;color:var(--dim);margin-top:8px;text-align:center;letter-spacing:.08em}
+#dForm{display:flex;gap:10px}
+#dIn{flex:1;padding:10px 14px;font-size:18px;background:rgba(0,10,22,.8);border:1px solid var(--line);color:#fff;outline:none;border-radius:3px}
+#dIn:focus{border-color:var(--cy);box-shadow:0 0 14px rgba(90,224,255,.35)}
+#dClose{margin-left:auto;font-size:12px;color:var(--dim);float:right;letter-spacing:.1em}
+.entity #dName{color:var(--or)}
+
+/* ---------- MAPA ---------- */
+#map{position:fixed;inset:0;z-index:45;background:radial-gradient(ellipse at 50% 40%,rgba(8,26,48,.96),rgba(1,4,10,.98))}
+#mapCanvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#mapHead{position:absolute;left:30px;top:22px;font-family:var(--f1);letter-spacing:.35em;font-size:20px;color:#fff;text-shadow:0 0 14px var(--cy)}
+#mapHead small{display:block;font-size:11px;color:var(--dim);letter-spacing:.25em;margin-top:6px}
+#mapSide{position:absolute;right:22px;top:22px;bottom:22px;width:min(380px,40vw);padding:22px;overflow:auto;display:flex;flex-direction:column}
+#mapSide h3{font-family:var(--f1);font-size:20px;letter-spacing:.12em;color:#fff;margin-bottom:4px}
+#mapSide .tipo{color:var(--cy);letter-spacing:.12em;margin-bottom:12px;font-size:15px}
+#mapSide dl{font-size:15px;line-height:1.35;color:#c4dcf0}
+#mapSide dt{font-family:var(--f1);font-size:10px;letter-spacing:.3em;color:var(--or);margin-top:10px}
+#mapSide .actions{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:10px}
+#mapTabs{position:absolute;left:30px;bottom:26px;display:flex;gap:10px}
+#mapHelp{position:absolute;left:30px;bottom:74px;font-size:14px;color:var(--dim)}
+.tab{padding:8px 16px;font-size:11px;letter-spacing:.25em;background:rgba(10,30,56,.7);border:1px solid var(--line);color:var(--ink)}
+.tab.on{background:rgba(40,120,220,.55);border-color:var(--cy)}
+.big{width:100%;padding:14px;font-size:14px;letter-spacing:.3em;font-weight:600;color:#fff;background:linear-gradient(90deg,#1565d8,#7a3aff);border:none;border-radius:3px;box-shadow:0 0 26px rgba(80,140,255,.5);text-transform:uppercase}
+.big:hover{filter:brightness(1.25)}
+.big[disabled]{filter:grayscale(1) brightness(.6);cursor:not-allowed;box-shadow:none}
+
+/* ---------- PAUSA / AYUDA ---------- */
+#saves{z-index:70}
+#saves .panel{width:min(680px,94vw);padding:26px 30px;max-height:90vh;overflow:auto}
+.saveRow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(90,224,255,.12)}
+.saveInfo{flex:1;min-width:0;display:flex;flex-direction:column;font-size:17px}
+.saveInfo span{color:var(--dim);font-size:14px}.saveInfo small{display:block;font-size:12px;opacity:.7}
+.btn:disabled{opacity:.35;pointer-events:none}
+#pause .panel,#help .panel{width:min(640px,92vw);padding:30px 34px;max-height:90vh;overflow:auto}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid rgba(90,224,255,.12);font-size:17px}
+.setrow input[type=range]{width:200px;accent-color:#5ae0ff}
+.setrow input[type=text],.setrow input[type=password]{width:260px;padding:6px 10px;background:rgba(0,10,22,.8);border:1px solid var(--line);color:#fff}
+.keyrow{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:17px;line-height:1.5}
+.keyrow b{color:var(--cy);font-weight:600}
+#fade{position:fixed;inset:0;z-index:60;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
+#fadeText{position:fixed;left:0;right:0;top:46%;z-index:61;text-align:center;font-family:var(--f1);letter-spacing:.4em;font-size:18px;color:#cfeaff;opacity:0;transition:opacity .5s;pointer-events:none;text-shadow:0 0 16px var(--cy)}
+#warnBig{position:fixed;left:0;right:0;top:30%;z-index:32;text-align:center;font-family:var(--f1);font-size:clamp(18px,3vw,34px);letter-spacing:.4em;color:var(--bad);text-shadow:0 0 24px var(--bad);animation:blink 1.2s steps(2) infinite;pointer-events:none}
+#arcadeBox{position:fixed;inset:0;z-index:48;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#arcadeBox canvas{border:3px solid #ff5ad2;box-shadow:0 0 50px rgba(255,90,210,.5);background:#05010f;image-rendering:pixelated;width:min(92vw,720px)}
+#dream{position:fixed;inset:0;z-index:19;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,120,255,.0),rgba(120,60,255,.25));transition:opacity 1.5s;mix-blend-mode:screen}
+</style>
+<link rel="stylesheet" href="css/retro.css">
+<link rel="stylesheet" href="css/retro80.css">
+<link rel="stylesheet" href="css/visor.css">
+<link rel="stylesheet" href="css/cosmic.css">
+<link rel="stylesheet" href="css/photo.css">
+<link rel="stylesheet" href="css/briefing.css">
+</head>
+<body class="retro">
+<style>
+#intro{position:fixed;inset:0;z-index:1000;background:#000;overflow:hidden;cursor:pointer;transition:opacity 1.2s ease}
+#intro.out{opacity:0;pointer-events:none}
+#introC{position:absolute;inset:0;width:100%;height:100%}
+#introBox{position:absolute;left:0;right:0;top:50%;transform:translateY(-52%);text-align:center;pointer-events:none}
+#introName{font-family:'Orbitron','Segoe UI',sans-serif;font-weight:800;font-size:clamp(44px,11vw,190px);letter-spacing:.14em;line-height:1;white-space:nowrap;display:flex;justify-content:center;color:#e6f3ff}
+#introName span{display:block;opacity:0;transform:translateY(40px) scale(1.5);filter:blur(14px);text-shadow:0 0 30px rgba(110,190,255,.8),0 0 70px rgba(60,140,255,.5);animation:introLetter .9s cubic-bezier(.15,.8,.2,1) forwards,introGlow 3s 1.6s ease-in-out infinite}
+@keyframes introGlow{50%{color:#fff;text-shadow:0 0 40px rgba(170,225,255,1),0 0 110px rgba(80,160,255,.8)}}
+#introLine{height:2px;width:0;margin:2.4vh auto 0;background:linear-gradient(90deg,transparent,#8fd8ff,#fff,#8fd8ff,transparent);box-shadow:0 0 18px #6fc4ff;animation:introLine 1.4s 1.5s cubic-bezier(.2,.8,.2,1) forwards}
+#introSub{font-family:'Orbitron','Segoe UI',sans-serif;font-weight:600;font-size:clamp(14px,2.6vw,42px);letter-spacing:1.1em;text-indent:1.1em;color:#a8d8ff;margin-top:2.4vh;opacity:0;text-shadow:0 0 16px #4aaaff;animation:introSub 1.6s 1.9s ease forwards}
+#introPres{position:absolute;left:0;right:0;bottom:9vh;text-align:center;font-family:'Rajdhani',sans-serif;font-size:clamp(12px,1.4vw,18px);letter-spacing:.7em;color:#6a8aa8;opacity:0;animation:introSub 1.4s 3.6s ease forwards}
+@keyframes introLetter{to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes introShine{to{background-position:-40% 0}}
+@keyframes introLine{to{width:min(70vw,900px)}}
+@keyframes introSub{to{opacity:1}}
+</style><div id="intro"><canvas id="introC"></canvas><div id="introBox"><div id="introName"></div><div id="introLine"></div><div id="introSub">STUDIOS</div></div><div id="introPres">PRESENTA</div></div>
+<script>
+(function(){
+  if(/auto/.test(location.hash)){document.getElementById('intro').remove();return;}
+  var I=document.getElementById('intro'),c=document.getElementById('introC'),g=c.getContext('2d'),N=document.getElementById('introName'),t0=performance.now(),done=false,W,H;
+  'WETCOM'.split('').forEach(function(ch,i){var s=document.createElement('span');s.textContent=ch;s.style.animationDelay=(0.35+i*0.13)+'s';N.appendChild(s);});
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}rs();addEventListener('resize',rs);
+  var P=[];for(var i=0;i<260;i++)P.push({a:Math.random()*6.283,r:Math.random(),z:Math.random(),v:0.15+Math.random()*0.5});
+  var D=[];for(var j=0;j<70;j++)D.push({x:Math.random(),y:Math.random(),v:0.04+Math.random()*0.1,s:1+Math.random()*2.2});
+  function end(){if(done)return;done=true;I.classList.add('out');setTimeout(function(){I.remove();},1400);}
+  I.addEventListener('click',end);addEventListener('keydown',function(e){if(!done&&(e.code==='Space'||e.code==='Enter'||e.code==='Escape'))end();});
+  try{var AC=new (window.AudioContext||window.webkitAudioContext)(),on=function(){AC.resume();if(on.d)return;on.d=1;var o=AC.createOscillator(),gn=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(38,AC.currentTime);o.frequency.exponentialRampToValueAtTime(110,AC.currentTime+2.4);gn.gain.setValueAtTime(0,AC.currentTime);gn.gain.linearRampToValueAtTime(0.12,AC.currentTime+1.6);gn.gain.exponentialRampToValueAtTime(0.0008,AC.currentTime+5);o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+5.2);};
+    AC.state==='running'?on():addEventListener('pointerdown',on,{once:true});}catch(e){}
+  function fr(){
+    if(done&&!document.getElementById('intro'))return;var t=(performance.now()-t0)/1000;
+    g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,0,W,H);var cx=W/2,cy=H/2,k=Math.max(W,H);
+    // túnel de estrellas que se desacelera
+    var sp=Math.max(0.08,1.9-t*0.34);
+    for(var i=0;i<P.length;i++){var p=P[i];p.z-=0.006*sp*p.v*3;if(p.z<=0.02){p.z=1;p.a=Math.random()*6.283;p.r=0.1+Math.random();}
+      var x=cx+Math.cos(p.a)*p.r*k*0.6/p.z*0.2,y=cy+Math.sin(p.a)*p.r*k*0.6/p.z*0.2,x2=cx+Math.cos(p.a)*p.r*k*0.6/(p.z+0.03*sp)*0.2,y2=cy+Math.sin(p.a)*p.r*k*0.6/(p.z+0.03*sp)*0.2;
+      g.strokeStyle='rgba(170,215,255,'+Math.min(1,(1-p.z)*1.2)+')';g.lineWidth=Math.max(0.6,(1-p.z)*2.2);g.beginPath();g.moveTo(x2,y2);g.lineTo(x,y);g.stroke();}
+    // gotas de agua luminosas que ascienden
+    for(var j=0;j<D.length;j++){var d=D[j];d.y-=d.v*0.016;if(d.y<-0.05){d.y=1.05;d.x=Math.random();}
+      var gr=g.createRadialGradient(d.x*W,d.y*H,0,d.x*W,d.y*H,d.s*5);gr.addColorStop(0,'rgba(190,235,255,.55)');gr.addColorStop(1,'rgba(90,180,255,0)');g.fillStyle=gr;g.beginPath();g.arc(d.x*W,d.y*H,d.s*5,0,6.283);g.fill();}
+    // resplandor central y destello al revelarse el nombre
+    var f=Math.max(0,1-Math.abs(t-1.5)/0.9),gl=g.createRadialGradient(cx,cy,0,cx,cy,k*(0.35+f*0.25));gl.addColorStop(0,'rgba(120,190,255,'+(0.10+f*0.35)+')');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+    if(t>1.45&&t<2.6){var s=(t-1.45)/1.15;g.fillStyle='rgba(255,255,255,'+(0.5*(1-s))+')';g.fillRect(0,cy-2-s*3,W,4+s*6);}
+    if(t>6.4)end();
+    requestAnimationFrame(fr);}
+  fr();
+})();
+</script>
+<div id="game"></div>
+
+<!-- ============ TÍTULO ============ -->
+<div id="title">
+  <canvas id="titleCanvas"></canvas>
+  <div id="titleUI">
+    <div id="logoSmall">UNA ODISEA ENTRE MUNDOS</div>
+    <div id="logo">NINPHADORAH</div>
+    <div id="tag">VEINTITRÉS PLANETAS · CUATRO DIMENSIONES · UN INFINITO</div>
+    <div id="menu">
+      <button class="btn" id="btnStart" disabled>Cargando…</button>
+      <button class="btn small" id="btnStartSaved">Cargar partida</button>
+      <button class="btn small" id="btnHelp">Controles</button>
+      <button class="btn small" id="btnOpt">Opciones</button>
+    </div>
+  </div>
+  <div id="bootmsg">PREPARANDO LA NAVE…</div>
+  <div id="bootbar"><div></div></div>
+  <div id="titleFoot">PULSA COMENZAR · USA AURICULARES · PANTALLA COMPLETA RECOMENDADA (F11)</div>
+</div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="markers"></div>
+  <div id="helmet" class="hidden"></div>
+  <div id="damage"></div>
+  <div id="crosshair"></div>
+  <div id="topinfo"><b id="tiName"></b><span id="tiSub"></span><small id="tiSmall"></small></div>
+  <div id="keys"></div>
+  <div id="hint" class="hidden"></div>
+  <div id="talkhint" class="hidden"></div>
+  <div id="toasts"></div>
+  <div id="botbubble" class="hidden"></div>
+  <div id="subtitle"></div>
+  <div id="vitals"><div class="vl">INTEGRIDAD</div><div class="bar"><i id="hpBar"></i></div><div id="heatWrap" class="hidden"><div class="vl" style="margin-top:10px">ARMA · CALOR</div><div class="bar heat"><i id="heatBar" style="width:0"></i></div></div></div>
+  <div id="flightHud" class="hidden"></div>
+  <div id="warnBig" class="hidden"></div>
+  <div id="wanted" class="hidden"></div>
+  <div id="court" class="hidden"><div id="courtWho"></div><div id="courtText"></div><div id="courtVote"></div><div id="courtChoices"></div><div id="courtHint">ESPACIO · CLIC · continuar</div></div>
+</div>
+<div id="dream"></div>
+
+<!-- ============ PROMPT DE PLANETA ============ -->
+<div id="prompt" class="hidden">
+  <div id="promptBox">
+    <small>▌SISTEMA DE NAVEGACIÓN · PANTALLA PRINCIPAL</small>
+    <h3 id="prName">¿QUIERES ENTRAR EN …?</h3>
+    <p id="prSub"></p>
+    <div class="row"><button class="btn" id="prYes">SÍ  <span class="kbd">ENTER</span></button><button class="btn warn" id="prNo">NO  <span class="kbd">N</span></button></div>
+  </div>
+</div>
+
+<!-- ============ SELECTOR DE INTERLOCUTOR (T con varios cerca) ============ -->
+<div id="picker" class="panel hidden">
+  <h3>¿CON QUIÉN HABLAR?<span id="pCount"></span></h3>
+  <div id="pList"></div>
+  <div class="pHint">Pulsa el número · clic · ESC o T para cerrar</div>
+</div>
+
+<!-- ============ DIÁLOGO ============ -->
+<div id="dialog" class="panel hidden">
+  <div id="dName"></div>
+  <div id="dText"></div>
+  <div id="dChips"></div>
+  <form id="dForm" autocomplete="off"><input id="dIn" type="text" placeholder="Escribe tu pregunta y pulsa Enter…  (ESC para despedirte)" maxlength="240"><button class="btn small" type="submit">Enviar</button></form>
+</div>
+
+<!-- ============ MAPA ============ -->
+<div id="map" class="hidden">
+  <canvas id="mapCanvas"></canvas>
+  <div id="mapHead">MAPA GALÁCTICO<small id="mapSub"></small></div>
+  <div id="mapHelp">Arrastra para mover · Rueda para zoom · Clic en un mundo para seleccionarlo · <span class="kbd">M</span> / <span class="kbd">ESC</span> para cerrar</div>
+  <div id="mapTabs"><button class="tab on" id="tabP">PLANETAS</button><button class="tab" id="tabD">DIMENSIONES</button></div>
+  <div id="mapSide" class="panel"><h2>Selecciona un destino</h2><p style="color:var(--dim)">Haz clic sobre un planeta del mapa para ver su ficha y activar el hiper viaje.</p></div>
+</div>
+
+<!-- ============ PAUSA ============ -->
+<div id="pause" class="overlay hidden">
+  <div class="panel">
+    <h2>Pausa</h2>
+    <div class="setrow"><span>Volumen general</span><input id="sVol" type="range" min="0" max="1" step="0.05" value="0.8"></div>
+    <div class="setrow"><span>Música</span><input id="sMus" type="range" min="0" max="1" step="0.05" value="0.5"></div>
+    <div class="setrow"><span>Sensibilidad del ratón</span><input id="sSens" type="range" min="0.3" max="2.5" step="0.1" value="1"></div>
+    <div class="setrow"><span title="Baja la calidad para ganar fluidez: reduce resolución, sombras, suavizado, resplandor y distancia">Calidad gráfica</span><select id="sQual"><option value="0">Mínima (más fluido)</option><option value="1">Baja</option><option value="2">Media</option><option value="3">Alta</option><option value="4">Ultra</option></select></div>
+    <div class="setrow"><span title="Original, años 60 o años 80">Estética</span><select id="sStyle"><option value="0">1 · Original</option><option value="1">2 · Retrofuturismo años 60</option><option value="2">3 · Retrofuturismo años 80</option></select></div>
+    <div class="setrow"><span>Mostrar FPS</span><input id="sFps" type="checkbox"></div>
+    <div class="setrow"><span>Distancia de dibujado</span><input id="sView" type="range" min="3" max="8" step="1" value="5"></div>
+    <div class="setrow"><span>Voces de los personajes</span><input id="sVoice" type="checkbox" checked></div>
+    <div class="setrow"><span>Resplandor (bloom)</span><input id="sBloom" type="checkbox" checked></div>
+    <div class="setrow"><span title="Cuánto se nota el estilo retrofuturista elegido en Estética">Intensidad retrofuturista</span><input id="sRetro" type="range" min="0" max="1" step="0.05" value="0.8"></div>
+    <div class="setrow"><span title="Ajusta la resolución sola: más nitidez si sobra rendimiento, más fluidez si no">Resolución dinámica</span><input id="sDyn" type="checkbox" checked></div>
+    <div class="setrow"><span title="Opcional: conecta a los habitantes con Claude para conversaciones libres">Clave API de Claude (opcional)</span><input id="sKey" type="password" placeholder="sk-ant-… (se guarda solo aquí)"></div>
+    <div style="display:flex;gap:12px;margin-top:20px;justify-content:center"><button class="btn small" id="btnResume">Continuar</button><button class="btn small" id="btnSaves">Partidas</button><button class="btn small" id="btnHelp2">Controles</button><button class="btn small warn" id="btnQuit">Menú principal</button></div>
+  </div>
+</div>
+<div id="saves" class="overlay hidden">
+  <div class="panel">
+    <h2>Partidas guardadas</h2>
+    <div id="saveList"></div>
+    <div id="saveNote" style="color:var(--dim);font-size:14px;margin-top:10px;min-height:18px"></div>
+    <div style="margin-top:14px;text-align:center"><button class="btn small" id="btnSavesClose">Cerrar</button></div>
+  </div>
+</div>
+<div id="help" class="overlay hidden">
+  <div class="panel">
+    <h2>Controles</h2>
+    <div class="keyrow">
+      <b>W A S D</b><span>Caminar · <span class="kbd">SHIFT</span> correr · <span class="kbd">ESPACIO</span> saltar</span>
+      <b>RATÓN</b><span>Mirar · (pilotando) dirigir la nave</span>
+      <b>E</b><span>Interactuar: puertas, traje, asiento de piloto, objetos…</span>
+      <b>T</b><span>Hablar con habitantes, con R0-BOT o con las entidades cósmicas · acciones: regalar, pedir que te sigan, invitar a la nave, incitar, paz…</span>
+      <b>P</b><span>Sacar / guardar el arma · <span class="kbd">CLIC IZQ.</span> disparar · <span class="kbd">CLIC DER.</span> apuntar</span>
+      <b>Y</b><span>Nave: avanzar (sentado en el asiento del piloto)</span>
+      <b>G  /  H</b><span>Nave: desplazarse a la izquierda / derecha</span>
+      <b>S · SHIFT</b><span>Nave: frenar · post-combustión</span>
+      <b>CLIC IZQ · DER</b><span>Nave (sentado): cañones láser · bomba / torpedo</span>
+      <b>F</b><span>Aterrizar / despegar (solo dentro de un planeta, sobre suelo firme)</span>
+      <b>C · Q</b><span>Carrito: ver carga y créditos · soltarlo (se saca en la esclusa con E)</span>
+      <b>M</b><span>Mapa galáctico · HIPER VIAJE</span>
+      <b>B</b><span>Órdenes del robot R0-BOT: «Llévame a la nave» (te vuela hasta la escotilla) y fuego de apoyo (dispara contigo)</span>
+      <b>K</b><span>Trono del Jefe del Clan / Emperador del Consejo (solo si lo eres): audiencias y juicios con dos opciones, naves, estrategia de guerra y decretos. E en tu trono: sentarte y disfrutar de la corte y sus lujos</span>
+      <b>J</b><span>Diario de guerra: bando, rango, equipo (cascos, consumibles) y frentes del Consejo contra el Clan</span>
+      <b>L</b><span>Linterna del traje</span>
+      <b>F2</b><span>Modo foto: oculta todo el texto y la interfaz (F2 o Esc para volver)</span>
+      <b>O</b><span>Solo como EPHTOR (entidad cósmica, ver LEEME): menú de poderes — explotar planetas y naves, profeta, fulminar, crear planetas y dimensiones</span>
+      <b>ESC</b><span>Pausa / cerrar paneles</span>
+    </div>
+    <div style="margin-top:14px;color:#ffd9a0;font-size:15px;line-height:1.5"><b style="font-family:var(--f1);letter-spacing:.15em;color:#ffb25a">EL CONSEJO INTERGALÁCTICO:</b> en el espacio hay una nave gigante. Acércate y atraca (ENTER). A bordo te juzgarán (Tribunal, al fondo de la Gran Avenida); si no tienes crímenes serás huésped de honor. Cada aldea tiene una base del Consejo: si matas aldeanos, huyes de los soldados o atacas al Consejo, subirá tu <b>nivel de búsqueda</b> (★). Con ★★★ te perseguirán sus naves: un <b>hiperviaje</b> (M) las despista, pero seguirán buscándote.</div>
+    <div style="margin-top:14px;color:#ffc9a0;font-size:15px;line-height:1.5"><b style="font-family:var(--f1);letter-spacing:.15em;color:#ff8a4a">LA GUERRA:</b> el Consejo y el <b>Clan Sertitniev</b> se disputan los planetas. Los mapas marcan quién manda en cada mundo (⚔ = en guerra: hay batallas a cielo abierto). Puedes alistarte en un bando (cuartel del Consejo, Jefe del Clan o un capitán en el frente): cobras por cada enemigo y ganas rango, pero serás <b>fugitivo</b> del otro bando. En el <b>mercado negro</b> de la fortaleza del Clan (baja el carrito en su hangar) se cambia mercancía de reservas protegidas por cascos especiales y objetos.</div>
+    <div style="margin-top:18px;color:var(--dim);font-size:15px;line-height:1.5">Mientras no hayas aterrizado no puedes salir de la nave. Para salir necesitas el traje de astronauta (Habitación) y cruzar la Esclusa. Acércate a un planeta mirando hacia él para que la nave te pregunte si quieres entrar. Más allá del borde del espacio conocido… hay algo.</div>
+    <div style="margin-top:18px;text-align:center"><button class="btn small" id="btnHelpClose">Cerrar</button></div>
+  </div>
+</div>
+
+<div id="arcadeBox" class="hidden"><canvas id="arcadeCv" width="320" height="240"></canvas><div style="color:#ff9ae8;letter-spacing:.2em;font-family:var(--f1);font-size:13px">← → MOVER · ESPACIO DISPARAR · ESC SALIR</div></div>
+<div id="fade"></div><div id="fadeText"></div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/EffectComposer.js"></script>
+<script src="lib/CopyShader.js"></script>
+<script src="lib/LuminosityHighPassShader.js"></script>
+<script src="lib/ShaderPass.js"></script>
+<script src="lib/MaskPass.js"></script>
+<script src="lib/RenderPass.js"></script>
+<script src="lib/UnrealBloomPass.js"></script>
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/post.js"></script>
+<script src="js/space.js"></script>
+<script src="js/props.js"></script>
+<script src="js/world.js"></script>
+<script src="js/ship.js"></script>
+<script src="js/cabin.js"></script>
+<script src="js/robot.js"></script>
+<script src="js/life.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/dims.js"></script>
+<script src="js/dialogue.js"></script>
+<script src="js/social.js"></script>
+<script src="js/cm.js"></script>
+<script src="js/council_ext.js"></script>
+<script src="js/council_npc.js"></script>
+<script src="js/council_int.js"></script>
+<script src="js/council_rooms1.js"></script>
+<script src="js/council_rooms2.js"></script>
+<script src="js/council_rooms3.js"></script>
+<script src="js/council_trial.js"></script>
+<script src="js/council_base.js"></script>
+<script src="js/council_law.js"></script>
+<script src="js/clan_npc.js"></script>
+<script src="js/clan_int.js"></script>
+<script src="js/clan_rooms1.js"></script>
+<script src="js/clan_rooms2.js"></script>
+<script src="js/clan_rooms3.js"></script>
+<script src="js/clan_ext.js"></script>
+<script src="js/clan_base.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/save.js"></script>
+<script src="js/briefing.js"></script>
+<script src="js/main.js"></script>
+<script src="js/shipweap.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/war.js"></script>
+<script src="js/war_battle.js"></script>
+<script src="js/war_market.js"></script>
+<script src="js/war_cine.js"></script>
+<script src="js/robot_ai.js"></script>
+<script src="js/clan_chief.js"></script>
+<script src="js/court_luxury.js"></script>
+<script src="js/council_chief.js"></script>
+<script src="js/chief_talk.js"></script>
+<script src="js/court_bench.js"></script>
+<script src="js/soundtrack.js"></script>
+<script src="js/hypersoldier.js"></script>
+<script src="js/visor.js"></script>
+<script src="js/cosmic.js"></script>
+<script src="js/cosmic_ui.js"></script>
+<script src="js/trailer.js"></script>
+</body>
+</html>
+
+
+
+
+

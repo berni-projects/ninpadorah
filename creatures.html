@@ -1,0 +1,340 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NINPHADORAH · Bestiario</title>
+<style>
+  :root { --bg:#070a14; --panel:#0d1224; --line:#243056; --txt:#dfe8ff; --dim:#8a97bf; --acc:#7fd0ff; --acc2:#b48bff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--txt); font:14px/1.4 "Segoe UI",system-ui,sans-serif; overflow:hidden; }
+  #app { display:flex; height:100%; }
+  #side { width:320px; min-width:260px; background:var(--panel); border-right:1px solid var(--line); display:flex; flex-direction:column; }
+  #side h1 { margin:0; padding:14px 16px 4px; font-size:17px; letter-spacing:.18em; color:var(--acc); }
+  #side .sub { padding:0 16px 10px; color:var(--dim); font-size:12px; }
+  .tabs { display:flex; gap:6px; padding:0 12px 8px; }
+  .tabs button, .bar button { background:#141b36; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:6px 10px; cursor:pointer; font:inherit; }
+  .tabs button { flex:1; }
+  .tabs button.on, .bar button.on { background:#22305f; border-color:var(--acc); color:#fff; }
+  .tabs button:hover, .bar button:hover { border-color:var(--acc); }
+  #q { margin:0 12px 8px; padding:7px 10px; background:#0a0f20; border:1px solid var(--line); border-radius:6px; color:var(--txt); font:inherit; }
+  #list { flex:1; overflow-y:auto; padding:0 6px 12px; }
+  .grp { padding:10px 10px 4px; color:var(--acc2); font-size:11px; letter-spacing:.14em; text-transform:uppercase; position:sticky; top:0; background:var(--panel); }
+  .grp small { color:var(--dim); letter-spacing:0; text-transform:none; margin-left:6px; }
+  .it { display:flex; align-items:center; gap:9px; padding:6px 10px; border-radius:6px; cursor:pointer; }
+  .it:hover { background:#16204a; }
+  .it.on { background:#243063; outline:1px solid var(--acc); }
+  .dot { width:12px; height:12px; border-radius:50%; flex:none; border:1px solid #ffffff44; }
+  .it .nm { flex:1; }
+  .it .tg { font-size:11px; color:var(--dim); }
+  .it .host { color:#ff7a7a; }
+  #main { flex:1; position:relative; min-width:0; }
+  canvas { display:block; width:100%; height:100%; cursor:grab; touch-action:none; }
+  canvas:active { cursor:grabbing; }
+  #card { position:absolute; top:12px; right:12px; width:290px; max-width:calc(100% - 24px); background:#0d1224d9; border:1px solid var(--line); border-radius:10px; padding:12px 14px; backdrop-filter:blur(4px); }
+  #card h2 { margin:0 0 2px; font-size:19px; }
+  #card .id { color:var(--dim); font-size:12px; margin-bottom:8px; }
+  #card table { width:100%; border-collapse:collapse; }
+  #card td { padding:2px 0; vertical-align:top; }
+  #card td:first-child { color:var(--dim); width:42%; }
+  #card .desc { margin-top:8px; font-size:12px; color:var(--dim); border-top:1px solid var(--line); padding-top:8px; }
+  .bar { position:absolute; left:12px; right:12px; bottom:12px; display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; background:#0d1224d9; border:1px solid var(--line); border-radius:10px; padding:8px 12px; backdrop-filter:blur(4px); }
+  .bar label { display:flex; align-items:center; gap:6px; color:var(--dim); font-size:12px; }
+  .bar select { background:#0a0f20; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:4px 6px; font:inherit; }
+  .bar input[type=range] { width:110px; accent-color:var(--acc); }
+  .bar input[type=color] { width:30px; height:24px; padding:0; border:1px solid var(--line); background:none; }
+  #hint { position:absolute; left:14px; top:12px; color:var(--dim); font-size:12px; pointer-events:none; }
+  #err { position:absolute; inset:0; display:none; align-items:center; justify-content:center; padding:30px; text-align:center; color:#ff9a9a; }
+  @media (max-width:760px) { #app { flex-direction:column; } #side { width:100%; height:38%; border-right:0; border-bottom:1px solid var(--line); } #card { width:210px; font-size:12px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <h1>BESTIARIO</h1>
+    <div class="sub"><span id="count"></span> · NINPHADORAH</div>
+    <div class="tabs"><button id="tabP" class="on">Por mundo</button><button id="tabA">Todas</button><button id="tabH">Personas</button></div>
+    <input id="q" type="search" placeholder="Buscar criatura o mundo…" autocomplete="off">
+    <div id="list"></div>
+  </aside>
+  <section id="main">
+    <canvas id="cv"></canvas>
+    <div id="hint">Arrastra para girar · rueda para acercar · clic derecho/Shift para desplazar</div>
+    <div id="card"></div>
+    <div class="bar">
+      <label id="roleL" style="display:none">Rol <select id="role"><option>adulto</option><option>niño</option><option>anciano</option><option>guardia</option><option>guerrero</option><option>comerciante</option></select></label>
+      <label id="poseL" style="display:none">Pose <select id="pose"><option value="idle">Quieto</option><option value="walk">Caminar</option><option value="talk">Hablar</option><option value="work">Trabajar</option><option value="scared">Asustado</option><option value="aim">Apuntar</option><option value="attack">Atacar</option><option value="cheer">Celebrar</option></select></label>
+      <label id="colL">Color <input type="color" id="col"></label>
+      <label>Tamaño <input type="range" id="size" min="0.3" max="3" step="0.05"><span id="sizeV"></span></label>
+      <label id="glowL">Brillo <input type="range" id="glow" min="0" max="1" step="0.05"></label>
+      <button id="reroll" title="Otra variación individual (manchas, cuernos…)">Variar</button>
+      <button id="reset" title="Valores del juego">Restablecer</button>
+      <button id="anim" class="on">Animación</button>
+      <button id="spin" class="on">Girar solo</button>
+      <button id="prev">◀</button><button id="next">▶</button>
+    </div>
+    <div id="err"></div>
+  </section>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/space.js"></script>
+<script src="js/props.js"></script>
+<script src="js/world.js"></script>
+<script src="js/life.js"></script>
+<script src="js/cm.js"></script>
+<script src="js/council_npc.js"></script>
+<script src="js/clan_npc.js"></script>
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id), INIT = location.href;
+  const NAME = {
+    bird: 'Ave', hawk4: 'Halcón de cuatro alas', condor: 'Cóndor acorazado', owl: 'Búho', bat: 'Murciélago', songbird: 'Pájaro cantor', raven: 'Cuervo', hummer: 'Colibrí gigante', dragonfly: 'Libélula',
+    manta: 'Mantarraya atmosférica', jelly: 'Medusa', whale: 'Ballena aérea', leviathan: 'Leviatán', swarm: 'Enjambre luminoso',
+    cat6: 'Felino de seis patas', bear6: 'Oso de seis patas', tank8: 'Tanque de ocho patas', fox: 'Zorro', wolf: 'Lobo', antelope: 'Antílope', goat: 'Cabra montesa', deer: 'Ciervo', hound: 'Sabueso',
+    lizard: 'Lagarto planeador', salamander: 'Salamandra de basalto', sunlizard: 'Lagarto solar', seagecko: 'Gecko marino', frog: 'Rana gigante', crab: 'Cangrejo', beetle: 'Escarabajo', mechbug: 'Insecto mecánico',
+    dungbeetle: 'Escarabajo pelotero', turtle: 'Tortuga', rodent: 'Roedor', scorpion: 'Escorpión', blindhunter: 'Cazador ciego', armored: 'Acorazado', flamingo: 'Flamenco',
+    slug: 'Babosa', sandworm: 'Gusano de arena', worm: 'Gusano luminoso', dolphin: 'Delfín', wingeye: 'Ojo con alas', ghost: 'Espectro', seussBeast: 'Bestia onírica', trashRoller: 'Rodador de chatarra'
+  };
+  const TYPE = { walker: 'Terrestre', flyer: 'Voladora', floater: 'Flotante', worm: 'Gusano', crawler: 'Reptante', swimmer: 'Nadadora', swarm: 'Enjambre', wingeye: 'Ojo alado', ghostc: 'Espectro' };
+  const DIMS = [
+    { id: 'cielo', name: 'El Cielo (dimensión)', fauna: [{ k: 'wingeye', c: '#6cb8ff', s: 1.5, n: 12, glow: 1 }] },
+    { id: 'infierno', name: 'El Infierno (dimensión)', fauna: [{ k: 'ghost', c: '#d8d8e8', s: 1, n: 9, hostile: 1, glow: 1 }] },
+    { id: 'entidades', name: 'Tierra de las Entidades (dimensión)', fauna: [{ k: 'seussBeast', c: '#ff7ac8', s: 1.4, n: 7, glow: 0.2 }] }
+  ];
+
+  // ---------- catálogo ----------
+  const worlds = PLANETS.map(p => ({ id: p.id, name: p.name, tipo: p.tipo, text: p.fauna, fauna: (p.cfg && p.cfg.fauna) || [] })).concat(DIMS.map(d => ({ id: d.id, name: d.name, tipo: 'Dimensión', text: '', fauna: d.fauna })));
+  const entries = [];           // por mundo
+  const byKind = {};            // k -> {k, c, s, glow, hostile, worlds:[]}
+  worlds.forEach(w => w.fauna.forEach(f => {
+    const e = { id: w.id + ':' + f.k, k: f.k, world: w, def: f }; entries.push(e);
+    const b = byKind[f.k] || (byKind[f.k] = { k: f.k, c: f.c, s: f.s || 1, glow: f.glow || 0, hostile: !!f.hostile, worlds: [] });
+    b.worlds.push(w); if (f.hostile) b.hostile = true;
+  }));
+  const PAL = ['#c9a36a', '#8ab4a0', '#a08ac8', '#c88a8a', '#8aa8c8', '#b8c88a', '#d0c0a0'];
+  const all = Object.keys(G.KINDS).map((k, i) => byKind[k] || { k, c: PAL[i % PAL.length], s: 1, glow: 0, hostile: false, worlds: [], extra: true });
+  all.forEach(a => a.id = 'k:' + a.k);
+
+  // ---------- personas: aldeanos y gente del Consejo ----------
+  const CN = G.cnpc, people = [];
+  const skinOf = e => (e.spec ? e.spec : e.make(mulberry32(1))).skin;
+  const SPEC_EMP = { name: 'Emperador', h: 2.75, w: 1.25, skin: '#c8b0ea', skin2: '#8a70b8', eye: '#ffe08a', ex: ['halo', 'robe', 'glowFace', 'bigEars'], cloth: '#d4aa4c', arms: 4, pitch: 0.7 };
+  [
+    { key: 'emperador', label: 'Gran Emperador Xar\'Thul VII', make: () => SPEC_EMP, scale: 1.65, hp: 400, desc: 'Soberano de las Veintitrés Estrellas. Cuatro brazos, halo, túnica de oro. Preside el Tribunal Supremo desde su trono gigante (aquí se muestra de pie, a escala 1,65 como en el trono).' },
+    { key: 'soldado', label: 'Soldado del Consejo', make: r => CN.soldierSpec(r), role: 'soldado', hp: 65, hostile: true, desc: 'Armadura pesada y lanza. Solo ataca cuerpo a cuerpo (alcance 2,5 m, 8 de daño). Te detiene si eres buscado.' },
+    { key: 'oficial', label: 'Oficial / Centinela del Consejo', make: r => CN.soldierSpec(r), role: 'oficial', hp: 90, hostile: true, desc: 'Mando de la guardia: misma armadura y lanza que el soldado pero con más vida. Hay centinelas en el Tribunal y en la Gran Avenida.' },
+    { key: 'visir', label: 'Visir del trono', make: r => CN.alienSpec(r, { h: 2.1, hv: 0.5, robe: 'robe', ex: ['halo'] }), hp: 40, desc: 'Consejeros con halo y túnica que se sientan en los tronos menores junto al Emperador.' },
+    { key: 'civil', label: 'Civil de la nave', make: r => CN.alienSpec(r), role: 'civ', hp: 40, desc: 'Habitante de la nave del Consejo: cada uno sale de una especie y ropa distintas (a veces con cuatro brazos).' },
+    { key: 'preso', label: 'Preso de la Cárcel Gigante', make: r => CN.alienSpec(r, { cloth: '#c86a1f' }), role: 'preso', hp: 40, desc: 'Reclusos con mono naranja que esperan sentencia o la revisión de su condena.' }
+  ].forEach(c => people.push({ id: 'c:' + c.key, human: true, group: 'Consejo Intergaláctico', label: c.label, make: c.make, role: c.role, scale: c.scale, hp: c.hp, hostile: c.hostile, desc: c.desc, c: skinOf(c) }));
+  const KL = G.clan;
+  [
+    { key: 'jefe', label: 'Jefe Radomir Sertitniev', make: () => KL.chiefSpec(), role: 'clanjefe', hp: 300, hostile: true, desc: 'Líder del Clan Sertitniev. Coloso con corona de astas, capa de piel de oso y un hacha enorme de dos manos. Su abuelo fundó el Clan con tres naves robadas al Consejo.' },
+    { key: 'capitan', label: 'Capitán del Clan', make: r => KL.captainSpec(r), role: 'clancapitan', hp: 110, hostile: true, desc: 'Mandos de la guerra contra el Consejo: cuernos largos, capa roja, sable curvo y escudo redondo.' },
+    { key: 'guerrero', label: 'Guerrero del Clan', make: r => KL.warriorSpec(r), role: 'clanguerrero', hp: 80, hostile: true, desc: 'Infantería del Clan: casco con cuernos, collar de colmillos, hacha de guerra de doble filo y escudo redondo.' },
+    { key: 'herrero', label: 'Herrero del Clan', make: r => KL.smithSpec(r), role: 'clanherrero', hp: 60, desc: 'Forja las hachas con chatarra de naves del Consejo. Mandil de cuero, gafas de forja y martillo.' },
+    { key: 'civil', label: 'Civil del Clan', make: r => KL.civilSpec(r), hp: 40, desc: 'Cocineros, mecánicos, mercaderes y curanderos del Clan: lana, cuero, barbas y tatuajes rojos.' },
+    { key: 'exilio', label: 'Exiliado del Consejo', make: r => KL.exileSpec(r), hp: 40, desc: 'Fugitivos de otras razas que viven entre el Clan con ropa del Clan.' },
+    { key: 'cautivo', label: 'Cautivo (soldado del Consejo)', make: r => KL.captiveSpec(r), role: 'soldado', hp: 65, desc: 'Soldado del Consejo capturado: espera en las jaulas del Clan.' }
+  ].forEach(c => people.push({ id: 'k:' + c.key, human: true, group: 'Clan Sertitniev', label: c.label, make: c.make, role: c.role, scale: c.scale, hp: c.hp, hostile: c.hostile, desc: c.desc, c: skinOf(c) }));  PLANETS.concat(DIMENSIONS.filter(d => d.species && !PLANETS.some(p => p.id === d.id))).forEach(p => { if (!p.species) return; people.push({ id: 'v:' + p.id, human: true, village: true, group: 'Aldeanos', label: p.species.name, spec: p.species, world: { id: p.id, name: p.name, text: p.hab || '' }, c: p.species.skin }); });
+  people.forEach(p => p.k = p.id);
+  $('count').textContent = Object.keys(G.KINDS).length + ' criaturas · ' + people.length + ' tipos de personas';
+
+  // ---------- 3D ----------
+  const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setClearColor(0x070a14);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, 1, 0.05, 2000);
+  scene.fog = new THREE.Fog(0x070a14, 60, 600);
+  scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x2a2438, 0.8));
+  const sun = new THREE.DirectionalLight(0xfff0dc, 1.35); sun.position.set(6, 10, 7); scene.add(sun);
+  const rim = new THREE.DirectionalLight(0x7fa8ff, 0.6); rim.position.set(-8, 4, -6); scene.add(rim);
+  const floor = new THREE.Group(); scene.add(floor);
+  const stage = new THREE.Group(); scene.add(stage);
+
+  let cur = null;      // {entry, info, fake, scale}
+  let st = { color: '#999999', size: 1, glow: 0, seed: 1 };
+  let base = null, running = true, spin = true, t = 0, orbit = { yaw: 0.7, pitch: 0.28, dist: 6, target: new THREE.Vector3(0, 1, 0), tdist: 6 };
+
+  function rebuildFloor(R) {
+    while (floor.children.length) { const o = floor.children.pop(); o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); }
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(R * 2.4, 64), new THREE.MeshStandardMaterial({ color: 0x010206, roughness: 1 })); disc.rotation.x = -Math.PI / 2; disc.position.y = -0.02; floor.add(disc);
+    const grid = new THREE.GridHelper(R * 4.8, Math.max(8, Math.round(R * 4.8 / Math.max(0.5, Math.pow(10, Math.floor(Math.log10(R)))))), 0x3a4a8a, 0x222c55); grid.position.y = 0; floor.add(grid);
+  }
+
+  function mkFake(info, rng) {
+    return { info, phase: rng() * 6, speed: info.speed, moving: 1, pos: new THREE.Vector3(), mesh: info.group, hist: [] };
+  }
+
+  function build() {
+    if (cur) { stage.remove(cur.info.group); disposeObj(cur.info.group); cur = null; }
+    if (!base) return;
+    syncBar(); if (base.human) return buildHuman();
+    const rng = mulberry32(st.seed * 7919 + 13);
+    const info = buildCreature(base.k, st.color, st.size, st.glow, rng);
+    stage.add(info.group);
+    const fake = mkFake(info, rng);
+    cur = { info, fake, type: info.type, hover: 0 };
+    // elevación para criaturas que vuelan o flotan
+    const K = info.K; cur.hover = info.type === 'flyer' ? 2.5 + info.radius : info.type === 'floater' ? (K.shape === 'whale' ? info.radius * 0.8 : 1.6 + info.radius * 0.6) : info.type === 'wingeye' ? 2 : 0;
+    fake.pos.set(0, cur.hover, 0); info.group.position.copy(fake.pos);
+    if (info.type === 'worm') for (let i = 0; i < 420; i++) { t += 0.016; stepAnim(0.016); }   // llena el rastro para que se vea el cuerpo entero
+    frame(); fitCamera(true); renderCard();
+  }
+
+  const ROLE_SCALE = { niño: 0.62, anciano: 0.93, guardia: 1.06, guerrero: 1.1 }, ROLE_HP = { guerrero: 70, guardia: 55 };
+  function syncBar() {
+    const h = !!(base && base.human); $('colL').style.display = $('glowL').style.display = h ? 'none' : ''; $('poseL').style.display = h ? '' : 'none'; $('roleL').style.display = h && base.entry.village ? '' : 'none';
+  }
+  function buildHuman() {
+    const e = base.entry, rng = mulberry32(st.seed * 7919 + 13), spec = e.make ? e.make(rng) : e.spec, role = e.role || st.role;
+    const built = buildHumanoid(spec, rng, { role }), sc = (e.scale || ROLE_SCALE[role] || 1) * st.size; built.group.scale.setScalar(sc); stage.add(built.group);
+    const info = { group: built.group, type: 'human', radius: 0.55 * sc, K: {}, hp: e.hp || ROLE_HP[role] || 40, speed: 1.35 };
+    cur = { info, built, spec, role, human: true, hover: 0, ph: 0, seed: rng() * 6, sc };
+    stepAnim(0.016); frame(); fitCamera(true); renderCard();
+  }
+  function stepHuman(dt) {
+    const p = st.pose, mv = p === 'walk' ? 1 : 0, R = cur.built.R;
+    cur.ph += dt * (4.2 + mv * 3) * (p === 'scared' ? 1.5 : 1);
+    const S = { ph: cur.ph, mv: running ? mv : 0, phase: cur.seed, talking: p === 'talk', scared: p === 'scared' ? 1 : 0, working: p === 'work', aim: p === 'aim' ? 1 : 0, cheer: p === 'cheer', headYaw: null, headPitch: 0, swing: p === 'attack' ? 1 - ((t * 1.3) % 1) : null };
+    if (running || cur.first !== 1) { cur.first = 1; G.animHum(R, cur.built.flags, S, dt, t); if (R.wings && R.wings.length) R.wings.forEach((wg, i) => { wg.rotation.z = (i ? -1 : 1) * (0.2 + Math.sin(t * 2 + cur.seed) * 0.15); }); }
+  }
+  function stepAnim(dt) {
+    if (!cur) return; if (cur.human) return stepHuman(dt); const f = cur.fake, I = cur.info, T = I.type;
+    if (T === 'worm') {   // el gusano se arrastra en círculo para que sus segmentos sigan el rastro
+      const R = Math.max(2.5, I.radius * 2.2), a = t * 3 * (0.4 + I.speed * 0.12) / (R * 0.25 + 1); f.pos.set(Math.sin(a) * R, 0, Math.cos(a) * R); f.pos.y = 0; I.group.position.copy(f.pos); I.group.rotation.y = 0;
+      f.moving = 1;
+    } else {
+      f.moving = running ? 1 : 0; f.pos.set(0, cur.hover + (T === 'flyer' || T === 'floater' || T === 'wingeye' ? Math.sin(t * 0.9) * 0.25 : 0), 0); I.group.position.copy(f.pos);
+      if (T !== 'swimmer') I.group.rotation.y = 0;
+      if (T === 'swimmer') { I.group.rotation.x = -Math.cos(t * 0.9) * 0.5; I.group.position.y = cur.hover + 0.4 + Math.max(0, Math.sin(t * 0.9)) * 0.6; }
+    }
+    if (running) Creature.prototype.animate.call(f, dt, t, null, 999);
+  }
+
+  function frame() {
+    // medir la criatura (tras una animación inicial para que los segmentos queden colocados)
+    if (!cur) return; const I = cur.info;
+    if (cur.human) { const b = new THREE.Box3().setFromObject(I.group), sz = b.getSize(new THREE.Vector3()); cur.R = Math.max(0.6, Math.max(sz.x, sz.y, sz.z) * 0.6); cur.center = b.getCenter(new THREE.Vector3()); rebuildFloor(cur.R); return; }
+    Creature.prototype.animate.call(cur.fake, 0.016, t, null, 999);
+    const box = new THREE.Box3().setFromObject(I.group); let R;
+    if (box.isEmpty() || !isFinite(box.max.x) || I.type === 'swarm') R = Math.max(I.radius * 2, 4); else { const sz = box.getSize(new THREE.Vector3()); R = Math.max(sz.x, sz.y, sz.z) * 0.6; }
+    cur.R = Math.max(0.6, R); cur.center = box.isEmpty() || I.type === 'swarm' ? new THREE.Vector3(0, cur.hover + 1.5, 0) : box.getCenter(new THREE.Vector3());
+    rebuildFloor(cur.R);
+  }
+  function fitCamera(snap) {
+    if (!cur) return; orbit.tdist = cur.R * 2.6 + 1.2; if (snap) { orbit.dist = orbit.tdist; orbit.target.copy(cur.center); }
+  }
+
+  // ---------- controles de cámara ----------
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }; spin = false; $('spin').classList.remove('on'); });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.pan) { const k = orbit.dist * 0.0016; const r = new THREE.Vector3(), u = new THREE.Vector3(); cam.matrixWorld.extractBasis(r, u, new THREE.Vector3()); orbit.target.addScaledVector(r, -dx * k).addScaledVector(u, dy * k); }
+    else { orbit.yaw -= dx * 0.008; orbit.pitch = Math.max(-0.2, Math.min(1.45, orbit.pitch + dy * 0.006)); }
+  });
+  cv.addEventListener('pointerup', () => drag = null); cv.addEventListener('pointercancel', () => drag = null);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('wheel', e => { e.preventDefault(); orbit.dist = Math.max(0.5, Math.min(1500, orbit.dist * Math.exp(e.deltaY * 0.0012))); orbit.tdist = orbit.dist; }, { passive: false });
+
+  function resize() { const r = $('main').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); }
+  window.addEventListener('resize', resize);
+
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    if (spin) orbit.yaw += dt * 0.35;
+    orbit.dist += (orbit.tdist - orbit.dist) * Math.min(1, dt * 4);
+    stepAnim(dt);
+    const cp = Math.cos(orbit.pitch), d = orbit.dist; cam.position.set(orbit.target.x + Math.sin(orbit.yaw) * cp * d, orbit.target.y + Math.sin(orbit.pitch) * d, orbit.target.z + Math.cos(orbit.yaw) * cp * d); cam.lookAt(orbit.target);
+    cam.near = Math.max(0.02, d * 0.02); cam.far = Math.max(500, d * 40); cam.updateProjectionMatrix(); scene.fog.near = d * 4; scene.fog.far = d * 30;
+    renderer.render(scene, cam);
+  }
+
+  // ---------- interfaz ----------
+  let mode = 'p', sel = null, shown = [];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nm = k => NAME[k] || k;
+  function renderList() {
+    const q = $('q').value.trim().toLowerCase(), L = $('list'); let h = ''; shown = [];
+    const lab = a => a.human ? a.label : nm(a.k);
+    const match = (a, w) => !q || lab(a).toLowerCase().includes(q) || (a.human && ((a.world && a.world.name.toLowerCase().includes(q)) || a.group.toLowerCase().includes(q))) || nm(a.k).toLowerCase().includes(q) || a.k.toLowerCase().includes(q) || (w && w.name.toLowerCase().includes(q)) || (a.worlds && a.worlds.some(x => x.name.toLowerCase().includes(q)));
+    const item = (e, def, extraTag) => { shown.push(e); const host = (def.hostile) ? ' <span class="host">⚠ hostil</span>' : ''; return `<div class="it${sel && sel.id === e.id ? ' on' : ''}" data-id="${esc(e.id)}"><span class="dot" style="background:${esc(def.c)}"></span><span class="nm">${esc(lab(e))}</span><span class="tg">${extraTag || ''}${host}</span></div>`; };
+    if (mode === 'p') {
+      worlds.forEach(w => { const es = entries.filter(e => e.world === w && match(e, w)); if (!es.length) return; h += `<div class="grp">${esc(w.name)}<small>${es.length}</small></div>` + es.map(e => item(e, e.def, 'n=' + (e.def.n || 1))).join(''); });
+    } else if (mode === 'h') {
+      ['Consejo Intergaláctico', 'Clan Sertitniev', 'Aldeanos'].forEach(g => { const ps = people.filter(p => p.group === g && match(p)); if (!ps.length) return; h += `<div class="grp">${esc(g)}<small>${ps.length}</small></div>` + ps.map(p => item(p, p, p.world ? esc(p.world.name) : (p.hostile ? '' : ''))).join(''); });
+    } else {
+      const list = all.filter(a => match(a)); h = `<div class="grp">Todas las especies<small>${list.length}</small></div>` + list.map(a => item(a, a, a.extra ? 'variante' : a.worlds.length + (a.worlds.length === 1 ? ' mundo' : ' mundos'))).join('');
+    }
+    L.innerHTML = h || '<div class="grp">Sin resultados</div>';
+  }
+  $('list').addEventListener('click', e => { const el = e.target.closest('.it'); if (!el) return; const x = shown.find(s => s.id === el.dataset.id); if (x) choose(x); });
+
+  function choose(e) {
+    sel = e; base = { k: e.k, human: !!e.human }; const def = e.def || e;
+    st.color = ('' + (def.c || '#999999')); st.size = e.human ? 1 : (def.s || 1); st.glow = def.glow || 0; st.seed = 1 + ((Math.random() * 9000) | 0);
+    if (e.human) { st.role = 'adulto'; st.pose = 'idle'; $('role').value = 'adulto'; $('pose').value = 'idle'; }
+    $('col').value = hex6(st.color); $('size').value = st.size; $('glow').value = st.glow; $('sizeV').textContent = '×' + (+st.size).toFixed(2);
+    base.def = def; base.entry = e; build(); renderList();
+    const it = document.querySelector('.it.on'); if (it) it.scrollIntoView({ block: 'nearest' });
+    try { history.replaceState(null, '', '#' + encodeURIComponent(e.id)); } catch (x) { }
+  }
+  function hex6(c) { const k = new THREE.Color(c); return '#' + k.getHexString(); }
+
+  function renderCard() {
+    if (!cur) { $('card').innerHTML = ''; return; }
+    if (cur.human) {
+      const e = base.entry, sp = cur.spec, I = cur.info, bx = new THREE.Box3().setFromObject(I.group), h = bx.getSize(new THREE.Vector3()).y;
+      const row = (a, b) => b == null || b === '' ? '' : `<tr><td>${a}</td><td>${b}</td></tr>`;
+      const exs = (sp.ex || []).join(', ');
+      $('card').innerHTML = `<h2>${esc(e.label)}</h2><div class="id">${esc(e.group)}${e.village ? ' · ' + esc(e.world.name) : ''}</div><table>` +
+        row('Rol', e.village ? esc(cur.role) : '') + row('Altura', h.toFixed(2) + ' m') + row('Brazos', sp.arms || 2) + row('Rasgos', esc(exs)) + row('Vida', Math.round(I.hp)) +
+        row('Hostil', e.hostile ? 'Sí, si eres buscado' : 'No') + `</table>` + (e.desc || e.world && e.world.text ? `<div class="desc">${esc(e.desc || e.world.text)}</div>` : '');
+      return;
+    }
+    const I = cur.info, K = I.K, e = base.entry, T = I.type, def = base.def;
+    const ws = e.world ? [e.world] : (e.worlds || []);
+    const row = (a, b) => b == null || b === '' ? '' : `<tr><td>${a}</td><td>${b}</td></tr>`;
+    const wtxt = ws.length ? ws.map(w => esc(w.name)).join(', ') : 'Ninguno en concreto: aparece como fauna adicional en cualquier mundo con animales.';
+    const bx = new THREE.Box3().setFromObject(I.group), sz = bx.getSize(new THREE.Vector3());
+    const dim = isFinite(sz.x) && I.type !== 'swarm' ? [sz.x, sz.y, sz.z].map(v => v.toFixed(1)).join(' × ') + ' m' : '';
+    $('card').innerHTML = `<h2>${esc(nm(base.k))}</h2><div class="id">${esc(base.k)} · ${esc(TYPE[T] || T)}</div><table>` +
+      row('Habita en', wtxt) + row('Tamaño (escala)', '×' + (+st.size).toFixed(2)) + row('Medidas aprox.', dim) +
+      row('Patas', K.legs) + row('Alas', K.wings) + row('Velocidad base', K.speed ? K.speed + ' m/s' : '') + row('Vida', Math.round(I.hp)) +
+      row('Hostil', (def.hostile || T === 'ghostc') ? 'Sí, ataca al verte' : 'No') + row('Manada típica', def.n ? def.n + ' ejemplares' : '') + row('Brilla', st.glow > 0.3 ? 'Sí (bioluminiscente)' : 'No') + row('Se puede hablar', T === 'wingeye' ? 'Sí' : '') + `</table>` +
+      (e.world && e.world.text ? `<div class="desc">${esc(e.world.name)}: ${esc(e.world.text)}</div>` : '');
+  }
+
+  const tabs = { p: $('tabP'), a: $('tabA'), h: $('tabH') };
+  Object.keys(tabs).forEach(m => tabs[m].onclick = () => { mode = m; Object.values(tabs).forEach(b => b.classList.remove('on')); tabs[m].classList.add('on'); renderList(); });
+  $('role').onchange = e => { st.role = e.target.value; build(); };
+  $('pose').onchange = e => { st.pose = e.target.value; };
+  $('q').oninput = renderList;
+  $('col').oninput = e => { st.color = e.target.value; build(); };
+  $('size').oninput = e => { st.size = +e.target.value; $('sizeV').textContent = '×' + st.size.toFixed(2); build(); };
+  $('glow').oninput = e => { st.glow = +e.target.value; build(); };
+  $('reroll').onclick = () => { st.seed = 1 + ((Math.random() * 9000) | 0); build(); };
+  $('reset').onclick = () => { if (sel) choose(sel); };
+  $('anim').onclick = e => { running = !running; e.target.classList.toggle('on', running); };
+  $('spin').onclick = e => { spin = !spin; e.target.classList.toggle('on', spin); };
+  const step = d => { if (!shown.length) return; const i = Math.max(0, shown.findIndex(s => sel && s.id === sel.id)); choose(shown[(i + d + shown.length) % shown.length]); };
+  $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+  window.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') step(-1); });
+
+  window.__bestiary = { choose, entries, all, get cur() { return cur; }, people, setMode: m => tabs[m].click() };
+  resize(); renderList();
+  const want = decodeURIComponent(location.hash.slice(1)); const first = (mode === 'p' ? entries : all).find(e => e.id === want) || entries.find(e => e.id === want) || all.find(e => e.id === want) || people.find(e => e.id === want) || entries[0];
+  if (people.some(e => e.id === want)) tabs.h.click();
+  choose(first); requestAnimationFrame(loop);
+  if (/[?&#]selftest/.test(INIT)) { let bad = 0; all.forEach(a => { try { choose(a); for (let i = 0; i < 5; i++) stepAnim(0.05); } catch (e) { bad++; console.log('BESTFAIL', a.k, e.message); } });
+    people.forEach(a => { try { choose(a); ['walk', 'talk', 'work', 'scared', 'aim', 'attack', 'cheer'].forEach(p => { st.pose = p; for (let i = 0; i < 3; i++) stepAnim(0.05); }); if (a.village) ['niño', 'anciano', 'guardia', 'guerrero', 'comerciante'].forEach(r => { st.role = r; build(); stepAnim(0.05); }); } catch (e) { bad++; console.log('BESTFAIL', a.k, e.message); } }); console.log('BESTDONE', all.length, people.length, 'fallos', bad); }
+})();
+</script>
+</body>
+</html>
+

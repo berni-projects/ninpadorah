@@ -1,0 +1,62 @@
+/* ============================================================
+   NINPHADORAH — cosmic.css · menú de poderes y forja de Ephtor
+   ============================================================ */
+body.cosmic { --cx1: #ffd873; --cx2: #b48aff; }
+#cosmicBadge { position: fixed; top: 12px; right: 16px; z-index: 90; padding: 5px 14px 6px; border: 1px solid rgba(255,216,115,.7); border-radius: 999px; background: linear-gradient(90deg, rgba(40,22,70,.78), rgba(80,50,10,.78)); color: #ffe9a8; font: 700 13px/1.1 var(--f1, 'Orbitron', sans-serif); letter-spacing: .16em; box-shadow: 0 0 18px rgba(255,200,80,.35), inset 0 0 12px rgba(180,138,255,.25); pointer-events: none; text-align: center; }
+#cosmicBadge small { display: block; font: 600 10px var(--f2, sans-serif); letter-spacing: .12em; opacity: .75; margin-top: 2px; }
+#cosmicHint { position: fixed; left: 50%; bottom: 9vh; transform: translateX(-50%); z-index: 95; display: none; padding: 9px 22px; border: 1px solid rgba(255,216,115,.8); background: rgba(20,10,40,.82); color: #ffe9a8; font: 600 15px var(--f2, sans-serif); letter-spacing: .05em; pointer-events: none; white-space: nowrap; box-shadow: 0 0 22px rgba(255,200,80,.4); }
+#cosmicHint b { color: #fff; letter-spacing: .2em; margin-right: 6px; }
+#cosmicHint kbd { background: rgba(255,255,255,.15); padding: 1px 7px; border-radius: 4px; font: 700 13px monospace; }
+
+.cosmicOv { position: fixed; inset: 0; z-index: 160; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, rgba(60,30,110,.55), rgba(3,2,12,.88)); backdrop-filter: blur(3px); }
+.cosmicOv.hidden { display: none; }
+#cosmicForge { z-index: 170; background: rgba(3,2,12,.8); }
+.cm-box, .cf-box { width: min(920px, 94vw); max-height: 88vh; display: flex; flex-direction: column; border: 1px solid rgba(255,216,115,.65); border-radius: 14px; background: linear-gradient(160deg, rgba(26,14,52,.97), rgba(10,6,24,.97)); box-shadow: 0 0 60px rgba(150,100,255,.35), inset 0 0 40px rgba(255,200,90,.06); color: #efe6ff; font-family: var(--f2, 'Segoe UI', sans-serif); overflow: hidden; }
+.cm-head, .cf-head { display: flex; align-items: center; gap: 18px; padding: 14px 20px; border-bottom: 1px solid rgba(255,216,115,.3); font: 700 18px var(--f1, 'Orbitron', sans-serif); letter-spacing: .2em; color: #ffe9a8; }
+.cm-title small { display: block; font: 600 11px var(--f2, sans-serif); letter-spacing: .14em; color: #b9a6e8; margin-top: 3px; }
+.cm-tabs { display: flex; gap: 6px; margin-left: auto; }
+.cm-tabs button { background: transparent; border: 1px solid rgba(180,138,255,.45); color: #cdbcf5; padding: 6px 14px; border-radius: 999px; font: 700 12px var(--f1, sans-serif); letter-spacing: .14em; cursor: pointer; }
+.cm-tabs button.on { background: linear-gradient(90deg, #7a4ad8, #d8a838); color: #fff; border-color: transparent; }
+.cm-x { background: transparent; border: 0; color: #ffe9a8; font-size: 20px; cursor: pointer; padding: 2px 8px; }
+.cm-x:hover { color: #fff; }
+.cm-body { padding: 8px 20px 16px; overflow-y: auto; flex: 1; min-height: 220px; }
+.cm-foot { padding: 8px 20px; border-top: 1px solid rgba(255,216,115,.2); color: #9a88c8; font-size: 12px; letter-spacing: .06em; }
+.cm-sec { margin: 16px 0 8px; font: 700 12px var(--f1, sans-serif); letter-spacing: .26em; color: #ffd873; border-bottom: 1px dashed rgba(255,216,115,.3); padding-bottom: 5px; }
+.cm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.cm-row { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid rgba(180,138,255,.14); }
+.cm-nm { flex: 1; min-width: 0; }
+.cm-nm b { font-size: 15px; letter-spacing: .06em; } .cm-nm b i { font: 600 11px var(--f2, sans-serif); color: #ffd873; margin-left: 6px; }
+.cm-nm small { display: block; color: #a898d0; font-size: 12px; margin-top: 2px; }
+.cm-act { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.cm-b { background: rgba(120,80,210,.28); border: 1px solid rgba(180,138,255,.6); color: #efe6ff; padding: 6px 12px; border-radius: 8px; font: 600 12px var(--f2, sans-serif); letter-spacing: .05em; cursor: pointer; transition: background .15s, transform .1s; }
+.cm-b:hover { background: rgba(150,100,240,.5); transform: translateY(-1px); }
+.cm-b.warn { border-color: rgba(255,130,100,.7); background: rgba(190,60,40,.25); } .cm-b.warn:hover { background: rgba(230,80,50,.45); }
+.cm-b.go { background: linear-gradient(90deg, #7a4ad8, #d8a838); border-color: transparent; font-size: 14px; padding: 10px 18px; color: #fff; }
+.cm-b.off { opacity: .35; cursor: not-allowed; }
+.cm-empty { color: #8a7ab8; font-size: 13px; padding: 6px 2px; }
+.cm-stat { padding: 10px 14px; border: 1px solid rgba(255,216,115,.35); border-radius: 10px; background: rgba(255,216,115,.06); font-size: 16px; }
+.cm-stat b { color: #ffd873; font-size: 22px; } .cm-stat small { display: block; color: #a898d0; margin-top: 5px; font-size: 12px; }
+.cm-bar { position: relative; width: 150px; height: 16px; border: 1px solid rgba(255,216,115,.5); border-radius: 8px; overflow: hidden; background: rgba(0,0,0,.35); }
+.cm-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #8a5ad8, #ffd873); }
+.cm-bar span { position: absolute; inset: 0; text-align: center; font: 700 11px/16px var(--f2, sans-serif); color: #fff; text-shadow: 0 1px 2px #000; }
+/* forja */
+.cf-head { justify-content: space-between; }
+.cf-main { display: flex; flex: 1; min-height: 0; }
+.cf-prev { width: 290px; padding: 16px; border-right: 1px solid rgba(255,216,115,.25); display: flex; flex-direction: column; gap: 10px; align-items: center; background: rgba(0,0,0,.2); }
+.cf-prev canvas { border-radius: 10px; border: 1px solid rgba(255,216,115,.4); background: #000; width: 258px; height: 298px; }
+.cf-prev small { color: #a898d0; font-size: 12px; text-align: center; line-height: 1.35; }
+.cf-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.cf-form { flex: 1; padding: 4px 20px 16px; overflow-y: auto; }
+.cf-f { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.cf-f > label { width: 190px; flex: none; font-size: 13px; color: #cdbcf5; letter-spacing: .03em; }
+.cf-f > div { flex: 1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cf-f input[type=text], .cf-f select { background: rgba(0,0,0,.4); border: 1px solid rgba(180,138,255,.55); color: #fff; border-radius: 7px; padding: 6px 9px; font: 600 13px var(--f2, sans-serif); min-width: 150px; }
+.cf-f input[type=color] { width: 36px; height: 28px; padding: 0; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; background: transparent; cursor: pointer; }
+.cf-f input[type=range] { flex: 1; min-width: 110px; accent-color: #ffd873; }
+.cf-f output { width: 46px; font: 600 12px monospace; color: #ffd873; }
+.cf-f input[type=checkbox] { width: 18px; height: 18px; accent-color: #ffd873; }
+.cf-in { font-size: 12px; color: #cdbcf5; display: flex; align-items: center; gap: 5px; }
+@media (max-width: 760px) { .cf-main { flex-direction: column; overflow-y: auto; } .cf-prev { width: auto; border-right: 0; } .cf-f > label { width: 120px; } }
+body.cosmic #helmet .hv-rim { box-shadow: 0 0 0 130vmax rgba(18,10,6,.86), inset 0 0 30px rgba(255,200,90,.25); }
+
+#title:not(.hidden) ~ #cosmicBadge, #pause:not(.hidden) ~ #cosmicBadge { display: none; }

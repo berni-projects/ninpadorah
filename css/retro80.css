@@ -1,0 +1,73 @@
+/* ============================================================
+   NINPHADORAH — retro80.css
+   Estética RETROFUTURISTA DE LOS 80 (neón · synthwave · CRT). Activa con body.r80
+   ============================================================ */
+body.r80{
+  --mag:#ff3df0; --sun:#ffa23c; --vio:#8a4bff; --gold:#ffd36a;
+  --bg:#03050c; --ink:#dff3ff; --dim:#7f9bb8; --cy:#5ae0ff; --cy2:#2b8fff; --or:#ffb25a; --pk:#ff5ad2; --ok:#6affb0; --bad:#ff5a6a;
+  --panel:rgba(6,14,26,.78); --line:rgba(90,224,255,.35);
+  --f1:'Orbitron','Segoe UI',system-ui,sans-serif; --f2:'Rajdhani','Segoe UI',system-ui,sans-serif; --f3:'Share Tech Mono','Consolas','Courier New',monospace;
+}
+body.r80 h2{color:var(--cy);text-shadow:0 0 12px rgba(90,224,255,.7),0 0 26px rgba(255,61,240,.25)}
+body.r80 h2::after{content:'';display:block;height:2px;margin-top:9px;background:linear-gradient(90deg,var(--cy),var(--mag) 55%,transparent);box-shadow:0 0 10px rgba(255,61,240,.5)}
+body.r80 .panel{
+  border-radius:0;border:1px solid rgba(90,224,255,.26);
+  background:
+    linear-gradient(var(--cy),var(--cy)) left top/18px 2px no-repeat,linear-gradient(var(--cy),var(--cy)) left top/2px 18px no-repeat,
+    linear-gradient(var(--mag),var(--mag)) right top/18px 2px no-repeat,linear-gradient(var(--mag),var(--mag)) right top/2px 18px no-repeat,
+    linear-gradient(var(--mag),var(--mag)) left bottom/18px 2px no-repeat,linear-gradient(var(--mag),var(--mag)) left bottom/2px 18px no-repeat,
+    linear-gradient(var(--cy),var(--cy)) right bottom/18px 2px no-repeat,linear-gradient(var(--cy),var(--cy)) right bottom/2px 18px no-repeat,
+    repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,rgba(18,8,46,.86),rgba(4,9,26,.88));
+  box-shadow:0 0 34px rgba(0,0,0,.65),0 0 22px rgba(90,224,255,.14),inset 0 0 38px rgba(138,75,255,.10)}
+body.r80 .overlay{background:radial-gradient(ellipse at 50% 55%,rgba(30,8,60,.55),rgba(2,3,12,.78))}
+body.r80 .btn{border-top:1px solid rgba(90,224,255,.55);border-bottom:1px solid rgba(255,61,240,.55);background:linear-gradient(90deg,rgba(138,75,255,0),rgba(70,40,170,.38),rgba(138,75,255,0));text-shadow:0 0 10px rgba(90,224,255,.55)}
+body.r80 .btn::before,body.r80 .btn::after{position:absolute;top:50%;font-size:11px;opacity:0;transition:all .25s;color:var(--mag);text-shadow:0 0 10px var(--mag);letter-spacing:0;text-indent:0}
+body.r80 .btn::before{content:'▶';left:18px;transform:translate(-10px,-50%)}
+body.r80 .btn::after{content:'◀';right:18px;transform:translate(10px,-50%)}
+body.r80 .btn:hover::before,body.r80 .btn:hover::after{opacity:1;transform:translate(0,-50%)}
+body.r80 .btn:hover{background:linear-gradient(90deg,rgba(255,61,240,0),rgba(110,60,255,.55),rgba(255,61,240,0));box-shadow:0 0 34px rgba(255,61,240,.32),0 0 18px rgba(90,224,255,.3)}
+body.r80 .btn.small::before,body.r80 .btn.small::after{display:none}
+body.r80 .btn.warn{color:var(--sun);text-shadow:0 0 10px rgba(255,162,60,.6)}
+body.r80 .big{background:linear-gradient(90deg,#1b6dff,#8a4bff 55%,#ff3df0);box-shadow:0 0 28px rgba(255,61,240,.45),0 0 14px rgba(90,224,255,.4);border-radius:0;text-shadow:0 0 12px rgba(255,255,255,.55)}
+body.r80 .tab{border-radius:0;background:rgba(24,12,60,.72);border-color:rgba(138,75,255,.55)}
+body.r80 .tab.on{background:linear-gradient(180deg,rgba(255,61,240,.38),rgba(138,75,255,.5));border-color:var(--mag);box-shadow:0 0 16px rgba(255,61,240,.45)}
+body.r80 .chip{border-radius:0;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:5px 16px;border-color:rgba(138,75,255,.65);background:rgba(36,18,86,.55)}
+body.r80 .chip:hover{background:rgba(255,61,240,.4)}
+body.r80 .kbd{background:linear-gradient(#fff3ff,#ffb0f4);color:#2a0a30;border-radius:2px;box-shadow:0 2px 0 #9a2a8a,0 0 12px rgba(255,61,240,.5)}
+body.r80 .pRow{border-radius:0;border-color:rgba(138,75,255,.5);background:rgba(36,18,86,.42)}
+body.r80 .pRow:hover{background:rgba(255,61,240,.32)}
+body.r80 .setrow input[type=range]{accent-color:#ff3df0}
+body.r80 #dIn:focus{border-color:var(--mag);box-shadow:0 0 16px rgba(255,61,240,.4)}
+body.r80 .vl,body.r80 #mapSide dt,body.r80 #courtHint,body.r80 #flightHud,body.r80 .pHint{font-family:var(--f3)}
+body.r80 #vitals .bar{height:9px;border-radius:0;background:rgba(255,255,255,.07);-webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px);mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px)}
+body.r80 #vitals .bar i{background:linear-gradient(90deg,#19e6ff,#6dffb0 70%,#e6ff6a);box-shadow:0 0 10px rgba(90,255,200,.7)}
+body.r80 #vitals .bar.heat i{background:linear-gradient(90deg,#19e6ff,#ff3df0 60%,#ffa23c)}
+body.r80 #vitals{padding:10px 14px 12px;border-left:2px solid var(--mag);background:linear-gradient(90deg,rgba(255,61,240,.14),transparent);bottom:20px}
+body.r80 #topinfo{text-shadow:0 0 12px rgba(90,224,255,.55)}
+body.r80 #topinfo b{text-shadow:0 0 14px var(--cy),0 0 34px rgba(255,61,240,.55)}
+body.r80 #topinfo b::before,body.r80 #topinfo b::after{content:'◆';font-size:.5em;vertical-align:middle;margin:0 .9em;color:var(--mag);text-shadow:0 0 10px var(--mag)}
+body.r80 #crosshair{background:rgba(255,255,255,.9);box-shadow:0 0 6px var(--cy),0 0 14px rgba(255,61,240,.7)}
+body.r80 #crosshair.gun{border-color:rgba(90,224,255,.85);box-shadow:0 0 10px var(--cy),inset 0 0 8px rgba(255,61,240,.35)}
+body.r80 #crosshair.ads{border-color:rgba(255,61,240,.95)}
+body.r80 .marker{color:#ffe4fb}
+body.r80 .marker::before{width:12px;height:12px;margin:3px auto 8px;border-radius:0;transform:rotate(45deg);border-color:rgba(255,61,240,.9);box-shadow:0 0 12px rgba(255,61,240,.75),inset 0 0 6px rgba(90,224,255,.5)}
+body.r80 .toast{background:linear-gradient(90deg,transparent,rgba(24,10,56,.88) 12%,rgba(8,12,34,.88) 88%,transparent);border-top:1px solid rgba(90,224,255,.6);border-bottom:1px solid rgba(255,61,240,.6)}
+body.r80 #hint{border-radius:0;border-color:rgba(255,61,240,.6);background:rgba(20,8,48,.78);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);padding:8px 26px}
+body.r80 #talkhint{border-radius:0;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding:6px 24px}
+body.r80 #botbubble{border-radius:0;border-color:rgba(255,162,60,.7);box-shadow:0 0 22px rgba(255,162,60,.25)}
+body.r80 #flightHud b{text-shadow:0 0 14px var(--cy),0 0 30px rgba(255,61,240,.5)}
+body.r80 #promptBox{border:1px solid rgba(255,61,240,.7);border-radius:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),linear-gradient(180deg,rgba(24,8,56,.93),rgba(4,10,28,.94));box-shadow:0 0 64px rgba(255,61,240,.28),0 0 30px rgba(90,224,255,.25),inset 0 0 44px rgba(138,75,255,.18)}
+body.r80 #promptBox small{color:var(--mag);text-shadow:0 0 10px var(--mag);font-family:var(--f3)}
+body.r80 #map{background:linear-gradient(rgba(90,224,255,.055) 1px,transparent 1px) 0 0/54px 54px,linear-gradient(90deg,rgba(255,61,240,.05) 1px,transparent 1px) 0 0/54px 54px,radial-gradient(ellipse at 50% 40%,rgba(26,10,60,.96),rgba(1,3,12,.98))}
+body.r80 #mapHead{text-shadow:0 0 14px var(--cy),0 0 34px rgba(255,61,240,.5)}
+body.r80 #title::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,rgba(0,0,0,.30) 0 1px,transparent 1px 3px);opacity:.45}
+body.r80 #logoSmall{color:var(--sun);text-shadow:0 0 18px rgba(255,162,60,.85),0 0 40px rgba(255,61,240,.4);font-family:var(--f3);letter-spacing:.7em}
+body.r80 #logo{background:linear-gradient(180deg,#ffffff 0%,#aef0ff 26%,#6fa8ff 47%,#ff3df0 50%,#ff7ad8 62%,#ffa23c 82%,#ffd36a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;transform:skewX(-7deg);font-size:clamp(40px,9.4vw,150px);letter-spacing:.04em;filter:drop-shadow(0 0 18px rgba(90,200,255,.6)) drop-shadow(0 0 70px rgba(255,61,240,.5))}
+body.r80 #tag{color:#ffd9fb;text-shadow:0 0 14px rgba(255,61,240,.7);font-family:var(--f3);white-space:nowrap;font-size:clamp(10px,1.25vw,19px)}
+body.r80 #bootbar div{background:linear-gradient(90deg,var(--cy),var(--mag) 60%,var(--sun));box-shadow:0 0 16px var(--mag)}
+body.r80 #bootmsg,body.r80 #titleFoot{font-family:var(--f3);color:#b9a6e8}
+
+/* selectores de la pausa */
+body.r80 .setrow select{background:#0b0220;color:#ffd6f5;border:1px solid #ff2fd2;padding:4px 10px;font:600 14px var(--f2,sans-serif);outline:none}
+

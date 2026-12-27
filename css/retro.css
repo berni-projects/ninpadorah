@@ -1,0 +1,108 @@
+/* ============================================================
+   NINPHADORAH — retro.css
+   Estilo RETROFUTURISTA DE LOS AÑOS 60 (Era Espacial · Googie ·
+   Los Supersónicos · Technicolor). Se activa con body.retro.
+   Paleta: crema, turquesa, naranja atómico, mostaza, rojo cohete.
+   ============================================================ */
+body.retro{
+  --cream:#f6e9c9; --teal:#1fb3ab; --teal2:#0d6f72; --orange:#ff7a2e; --mustard:#f4b83a; --red:#e0412f; --ink2:#0e2a2c;
+  --bg:#0a1f22; --ink:#f6e9c9; --dim:#a9c4b8; --cy:#3fd6c8; --cy2:#1fb3ab; --or:#ff9a4a; --pk:#ff7a5c; --ok:#8fe08a; --bad:#ff5a46;
+  --panel:rgba(12,40,42,.90); --line:rgba(246,233,201,.55);
+  --f1:'Righteous','Trebuchet MS',system-ui,sans-serif; --f2:'Josefin Sans','Trebuchet MS',system-ui,sans-serif; --f3:'Josefin Sans','Trebuchet MS',sans-serif;
+}
+body.retro{font-weight:500}
+
+/* ---------- Texto y marcos ---------- */
+body.retro h2{color:var(--mustard);letter-spacing:.3em;text-shadow:2px 2px 0 rgba(224,65,47,.75)}
+body.retro h2::after{content:'';display:block;height:6px;margin-top:10px;border-radius:3px;
+  background:linear-gradient(90deg,var(--red) 0 22%,var(--orange) 22% 44%,var(--mustard) 44% 66%,var(--teal) 66% 100%)}
+
+body.retro .panel{
+  border-radius:26px;border:3px solid var(--cream);
+  background:radial-gradient(circle at 18px 18px,var(--mustard) 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 18px) 18px,var(--mustard) 0 3px,transparent 4px),
+    radial-gradient(circle at 18px calc(100% - 18px),var(--mustard) 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 18px) calc(100% - 18px),var(--mustard) 0 3px,transparent 4px),
+    linear-gradient(180deg,rgba(14,56,58,.95),rgba(9,34,38,.96));
+  box-shadow:0 0 0 4px var(--teal2),0 10px 34px rgba(0,0,0,.6),inset 0 0 40px rgba(31,179,171,.12);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body.retro .overlay{background:radial-gradient(ellipse at 50% 55%,rgba(18,70,70,.55),rgba(4,14,18,.82))}
+
+/* ---------- Botones: píldoras de cohete ---------- */
+body.retro .btn{border:none;border-radius:40px;background:linear-gradient(180deg,#ff9a4a,#e0562a);color:#2a0f06;font-weight:700;
+  text-shadow:0 1px 0 rgba(255,240,210,.5);box-shadow:0 4px 0 #8e2d14,0 8px 16px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,235,200,.6)}
+body.retro .btn:hover{color:#06201f;letter-spacing:.38em;text-indent:.38em;background:linear-gradient(180deg,#5ff0de,#17a69d);box-shadow:0 4px 0 #0a5654,0 8px 22px rgba(31,179,171,.5),inset 0 2px 0 rgba(230,255,250,.7)}
+body.retro .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8e2d14}
+body.retro .btn.small{background:linear-gradient(180deg,#f8d46a,#e0a020);box-shadow:0 3px 0 #85600c,inset 0 2px 0 rgba(255,245,210,.7);color:#3a2504}
+body.retro .btn.small:hover{background:linear-gradient(180deg,#5ff0de,#17a69d);color:#06201f;box-shadow:0 3px 0 #0a5654}
+body.retro .btn.warn{color:#fff;background:linear-gradient(180deg,#ef6a50,#b92a1c);box-shadow:0 3px 0 #6e140c;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+body.retro .btn:disabled{filter:saturate(.5)}
+body.retro .big{background:linear-gradient(180deg,#ff9a4a,#e0562a);color:#2a0f06;border-radius:40px;box-shadow:0 5px 0 #8e2d14,0 10px 20px rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(255,240,210,.5)}
+body.retro .tab{border-radius:20px;background:rgba(246,233,201,.12);border:2px solid var(--cream);color:var(--cream)}
+body.retro .tab.on{background:var(--mustard);color:#3a2504;border-color:var(--mustard);box-shadow:0 0 0 3px var(--red)}
+body.retro .chip{border-radius:20px;border:2px solid var(--teal);background:rgba(31,179,171,.16);color:var(--cream)}
+body.retro .chip:hover{background:var(--teal);color:#06201f}
+body.retro .chip.act{border-color:var(--orange);background:rgba(255,122,46,.2)}
+body.retro .kbd{background:var(--cream);color:#2a1a08;border-radius:8px;box-shadow:0 3px 0 #b69a62;font-weight:700}
+body.retro .pRow{border-radius:16px;border:2px solid rgba(246,233,201,.4);background:rgba(31,179,171,.12)}
+body.retro .pRow:hover{background:rgba(244,184,58,.3)}
+body.retro .setrow{border-bottom:2px dotted rgba(246,233,201,.25)}
+body.retro .setrow input[type=range]{accent-color:#ff7a2e}
+body.retro .setrow input[type=checkbox]{accent-color:#1fb3ab}
+body.retro #dIn{border-radius:20px;border:2px solid var(--cream);background:rgba(4,20,22,.8)}
+body.retro #dIn:focus{border-color:var(--mustard);box-shadow:0 0 14px rgba(244,184,58,.45)}
+body.retro #dName,body.retro #picker h3{color:var(--mustard)}
+
+/* ---------- HUD ---------- */
+body.retro #vitals{padding:10px 16px 12px;border-radius:0 26px 26px 0;border:3px solid var(--cream);border-left:none;background:rgba(10,40,42,.82);bottom:20px;left:0;padding-left:22px}
+body.retro #vitals .bar{height:12px;border-radius:7px;background:rgba(0,0,0,.45);border:2px solid var(--cream)}
+body.retro #vitals .bar i{border-radius:5px;background:linear-gradient(180deg,#ffd36a,#f08a22)}
+body.retro #vitals .bar.heat i{background:linear-gradient(180deg,#5ff0de,#e0412f)}
+body.retro .vl{color:var(--cream);letter-spacing:.25em;font-weight:700}
+body.retro #topinfo{color:var(--cream);text-shadow:2px 2px 0 rgba(0,0,0,.55)}
+body.retro #topinfo b{color:var(--mustard);text-shadow:3px 3px 0 var(--red)}
+body.retro #topinfo b::before,body.retro #topinfo b::after{content:'✶';font-size:.55em;vertical-align:middle;margin:0 .8em;color:var(--orange);text-shadow:none}
+body.retro #crosshair{background:var(--cream);box-shadow:0 0 0 2px #0a1f22,0 0 0 3px var(--orange)}
+body.retro #crosshair.gun{background:none;border:2px solid var(--cream);box-shadow:0 0 0 2px rgba(10,31,34,.7)}
+body.retro #crosshair.gun::after{background:var(--orange)}
+body.retro #crosshair.ads{border-color:var(--red)}
+body.retro .marker{color:var(--cream);text-shadow:1px 1px 0 #000}
+body.retro .marker::before{border:2px solid var(--mustard);background:radial-gradient(circle,var(--orange) 0 3px,transparent 4px);box-shadow:0 0 0 2px rgba(10,31,34,.6)}
+body.retro .toast{border-radius:30px;border:2px solid var(--cream);background:rgba(14,52,54,.93);box-shadow:0 0 0 3px var(--teal2),0 6px 16px rgba(0,0,0,.4);padding:8px 28px}
+body.retro #hint,body.retro #talkhint{border-radius:30px;border:2px solid var(--cream);background:rgba(14,52,54,.92);box-shadow:0 0 0 3px var(--teal2);color:var(--cream)}
+body.retro #talkhint{background:rgba(120,36,24,.9);box-shadow:0 0 0 3px #b8321f;color:#ffe8d0;border-color:var(--cream)}
+body.retro #botbubble{border-radius:30px;border:3px solid var(--cream);background:rgba(120,56,10,.92);box-shadow:0 0 0 3px #b8641a;color:#fff0d6}
+body.retro #flightHud{color:var(--cream);text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+body.retro #flightHud b{color:var(--mustard);text-shadow:3px 3px 0 rgba(224,65,47,.8)}
+body.retro #wanted{border-radius:20px;border:2px solid var(--cream);background:rgba(130,24,16,.88);color:#fff0e0}
+body.retro #helmet{box-shadow:inset 0 0 120px rgba(255,122,46,.12)}
+body.retro #promptBox{border:4px solid var(--cream);border-radius:34px;background:linear-gradient(180deg,rgba(14,60,62,.96),rgba(8,32,36,.97));box-shadow:0 0 0 5px var(--orange),0 12px 50px rgba(0,0,0,.6)}
+body.retro #promptBox::after{background:none}
+body.retro #promptBox small{color:var(--mustard);font-family:var(--f1)}
+body.retro #promptBox h3{color:var(--cream);text-shadow:3px 3px 0 var(--red)}
+body.retro #promptBox p{color:var(--dim)}
+body.retro #court{border-radius:28px;border:3px solid var(--mustard)}
+
+/* ---------- Mapa galáctico ---------- */
+body.retro #map{background:radial-gradient(circle at 50% 42%,rgba(18,80,82,.95),rgba(5,18,22,.99))}
+body.retro #mapHead{color:var(--cream);text-shadow:3px 3px 0 var(--red)}
+body.retro #mapSide h3{color:var(--mustard)}
+body.retro #mapSide .tipo{color:var(--teal)}
+
+/* ---------- Pantalla de título: cartel de la Era Espacial ---------- */
+body.retro #logoSmall{color:var(--mustard);font-family:var(--f1);letter-spacing:.6em;text-shadow:2px 2px 0 rgba(224,65,47,.8)}
+body.retro #logo{font-size:clamp(40px,10vw,160px);letter-spacing:.05em;
+  background:linear-gradient(180deg,#fff6dc 0%,#ffe08a 38%,#ff9a3c 62%,#e0412f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(5px 5px 0 #0d6f72) drop-shadow(9px 9px 0 rgba(0,0,0,.35));animation:retroLogo 6s ease-in-out infinite}
+@keyframes retroLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-.03em)}}
+body.retro #tag{color:var(--cream);font-family:var(--f3);font-weight:700;text-shadow:2px 2px 0 rgba(0,0,0,.6)}
+body.retro #tag{white-space:nowrap;font-size:clamp(10px,1.25vw,19px)}
+body.retro #tag::before,body.retro #tag::after{content:'✶';display:inline-block;margin:0 .8em;color:var(--orange);letter-spacing:0}
+body.retro #menu{gap:18px}
+body.retro #bootbar{height:10px;border-radius:6px;border:2px solid var(--cream);background:rgba(0,0,0,.4)}
+body.retro #bootbar div{background:linear-gradient(90deg,var(--red),var(--orange),var(--mustard));box-shadow:none;border-radius:4px}
+body.retro #bootmsg,body.retro #titleFoot{color:var(--dim);font-weight:700}
+body.retro #fadeText{color:var(--cream);text-shadow:3px 3px 0 var(--red)}
+body.retro #warnBig{text-shadow:3px 3px 0 #000}
+
+/* selectores de la pausa */
+body.retro .setrow select{background:#0f2a2c;color:#f6ead0;border:2px solid #f2b33a;border-radius:999px;padding:4px 10px;font:600 14px var(--f2);outline:none}
+

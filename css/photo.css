@@ -1,0 +1,4 @@
+﻿/* Modo foto (F2): oculta todo salvo la imagen del juego */
+body.photo > *:not(#game):not(#fade):not(#helmet):not(script):not(style):not(link) { display: none !important; }
+body.photo #fadeText { display: none !important; }
+body.photo { cursor: none; }

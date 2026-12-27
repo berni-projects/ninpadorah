@@ -1,0 +1,16 @@
+/* Informe previo a una partida nueva (js/briefing.js) */
+#brief{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;background:rgba(2,4,12,.88);padding:2vh 2vw;transition:opacity .5s}
+#brief.out{opacity:0;pointer-events:none}
+#brief .panel{width:min(880px,96vw);max-height:96vh;display:flex;flex-direction:column;padding:26px 34px 20px}
+#brief .bfBody{overflow:auto;font-size:19px;line-height:1.45}
+#brief .bfBody p{margin-bottom:12px}
+#brief .bfClans{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:12px}
+#brief .bfClan{border:1px solid var(--c);border-top:6px solid var(--c);border-radius:6px;padding:12px 16px;background:rgba(0,0,0,.28)}
+#brief .bfClan b{display:block;font-family:var(--f1);font-size:14px;letter-spacing:.2em;color:var(--c);margin-bottom:6px;text-transform:uppercase}
+#brief ul{list-style:none}
+#brief li{padding:6px 0;border-bottom:1px solid rgba(90,224,255,.12)}
+#brief li b{color:var(--cy)}
+#brief .bfFoot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:18px}
+#brief .bfFoot .btn{min-width:0}
+#brief .bfPage{font-family:var(--f1);font-size:11px;letter-spacing:.3em;color:var(--dim)}
+#brief .bfNav{display:flex;gap:10px}
